@@ -1,15 +1,63 @@
 <!doctype html>
 <html lang="vi">
-<head>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: #fff4d9;
+    color: #273724;
+    font-family: system-ui, sans-serif;
+  }
+
+  .farm {
+    max-width: 480px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  .field {
+    display: grid;
+    place-items: center;
+    min-height: 250px;
+    background: repeating-linear-gradient(
+      0deg, #b7d881 0 20px, #a6cc73 20px 40px
+    );
+    border: 4px solid #527a3f;
+    box-shadow: 4px 4px 0 #34542c;
+  }
+
+  #o-dat {
+    width: 144px;
+    min-height: 80px;
+    border: 4px solid #60371f;
+    background: #8e522f;
+    color: white;
+    box-shadow: 4px 4px 0 #60371f;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  #o-dat:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #60371f;
+  }
+</style>
+  <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nông trại học từ</title>
 </head>
 <body>
-  <h1>Nông trại của tớ</h1>
-  <button id="o-dat" style="min-width: 120px; min-height: 56px">
-    🟫 Đất trống
-  </button>
+  <main class="farm">
+  <h1>Nông trại học từ</h1>
+  <p>Chạm vào ô đất để gieo hạt.</p>
+
+  <section class="field" aria-label="Khu trồng cây">
+    <button id="o-dat">🟫 Đất trống</button>
+  </section>
+</main>
 
   <script>
     const oDat = document.querySelector("#o-dat");
