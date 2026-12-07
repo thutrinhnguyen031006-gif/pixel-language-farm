@@ -34,17 +34,18 @@ function artMix(a,b,weight) {
   const channel=shift=>Math.round(((first>>shift)&255)*(1-weight)+((second>>shift)&255)*weight);
   return '#'+((channel(16)<<16)|(channel(8)<<8)|channel(0)).toString(16).padStart(6,'0');
 }
-function paintTurf(r,pick,width,height,colors,theme) {
-  const earth=theme==='pastel'?'#9DB585':artMix(colors.mint,colors.ink,.15);
-  const shade=theme==='pastel'?'#687E5E':artMix(colors.mint,colors.ink,.48);
-  const light=theme==='pastel'?'#D2D09A':artMix(earth,colors.cream,.45);
+function paintTurf(r,pick,width,height,colors) {
+  const earth='#9DB585';
+  const shade='#687E5E';
+  const light='#D2D09A';
   const tones=[artMix(earth,shade,.18),earth,artMix(earth,light,.23),artMix(earth,light,.37)];
   r(-worldOrigin.x,-worldOrigin.y,width,height,earth);
   for(let iy=0;iy<height;iy+=3) {
     for(let ix=0;ix<width;ix+=4) {
       const moss=Math.sin(ix*.036+Math.sin(iy*.021)*2)+Math.cos(iy*.037+ix*.013);
       const tone=Math.max(0,Math.min(3,1+Math.round(moss*.7)+(pick(6)===0?1:0)));
-      r(ix-worldOrigin.x,iy-worldOrigin.y,4,3,tones[tone]);
+      const x=ix-worldOrigin.x,y=iy-worldOrigin.y;
+      r(x,y,4,3,regionGrass(x,y,tone,tones[tone]));
     }
   }
   for(let i=0;i<1480;i++) {

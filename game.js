@@ -2,8 +2,9 @@ const produce=[
   ['Carrot','당근','Cà rốt'],['Apple','사과','Táo'],['Cabbage','양배추','Bắp cải'],['Potato','감자','Khoai tây']
 ];
 const saveKey='lang-mam-v1';
-let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',avatar:'mam',colorTheme:'pastel',xp:0};
+let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',avatar:'mam',xp:0};
 try {const saved=JSON.parse(localStorage.getItem(saveKey));if(saved) state={...state,...saved};} catch {}
+prepareTownProgress();
 const find=id=>document.getElementById(id);
 const dialog=find('dialog');
 const content=find('content');
@@ -19,16 +20,19 @@ const action=(label,fn,className='action')=>{
   return button;
 };
 function message(text) {
-  find('toast').textContent=text;
+  const status=find(dialog.open?'dialog-toast':'toast');
+  find('toast').textContent='';
+  find('dialog-toast').textContent='';
+  status.textContent=text;
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>find('toast').textContent='',2500);
+  toastTimer=setTimeout(()=>status.textContent='',3200);
 }
 function commit() {
   try {localStorage.setItem(saveKey,JSON.stringify(state));} catch {}
   renderHud();
 }
 function renderHud(){
-  find('chapter').textContent=state.festival?'HỘI CHỢ ĐÃ MỞ':'CHƯƠNG 1 · VỀ LÀNG';
+  find('chapter').textContent=state.town.story===3?'CHƯƠNG 2 · CHUYẾN XE ĐẦU TIÊN':state.festival?'HỘI CHỢ ĐÃ MỞ':'CHƯƠNG 1 · VỀ LÀNG';
   find('counters').innerHTML=[
     ['coin',state.coins,'xu'],['seed',state.seeds,'hạt'],['carrot',state.carrots,'cà rốt']
   ].map(([type,value,label])=>'<span class="counter" aria-label="'+value+' '+label+'">'+icon(type)+value+'</span>').join('');
@@ -50,6 +54,11 @@ function questsView(){
     list.append(item);
   }
   content.append(action(state.festival?'Ghé hội chợ →':'Tiếp tục →',()=>openView(next),'action wide'));
+  const heading=document.createElement('h3');
+  heading.textContent='Chuyến giao đầu tiên';
+  content.append(heading);
+  const [description,place]=townStoryStep();
+  content.append(action(description+' →',()=>travelTownTo(place),'small'));
 }
 function panel(title,description='',character=''){
   content.innerHTML=(character?'<div class="portrait">'+icon(character)+'<div>':'')+
@@ -62,11 +71,11 @@ function group(className) {
 }
 function openView(place) {
   if(!dialog.open){lastTrigger=document.activeElement;dialog.showModal();}
-  view=place;previous='';find('back').hidden=true;
+  view=place;previous='';find('back').hidden=true;find('dialog-toast').textContent='';
   drawView();
 }
 function drawView(){
-  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView,houses:housesView,roomTopic:roomTopicView,friends:friendsView};
+  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView,houses:housesView,roomTopic:roomTopicView,friends:friendsView,ranch:ranchView,transport:transportView,townNpc:townNpcView,civicTopic:civicTopicView,townDuo:townDuoView};
   renderers[view]();
   if(!roomId&&villagePlaces[view]) addLocationScene(view);
   content.querySelector('h2').focus();
@@ -80,7 +89,7 @@ function subPanel(title,description){
 }
 function homeView(){
   panel('Nhà bà Mận',state.festival?'“Quầy hàng sáng đèn rồi! Bà tự hào về cháu.”':'“Về đúng lúc rồi! Bà để sẵn hai gói hạt giống. Bán được mẻ cà rốt đầu tiên thì mình sẽ có thêm tiền chuẩn bị quầy.”','grandma');
-  content.append(action('Ra vườn →',()=>openView('farm')));
+  content.append(action('Ra vườn →',()=>openView('farm')),action('Trò chuyện với bà',()=>talkTownNpc('grandma'),'small'));
 }
 function farmView(){
   panel('Vườn của bạn','Chạm ô đất để gieo hạt, tưới nước hoặc thu hoạch.');
@@ -136,6 +145,7 @@ function marketView(){
     action('Hội thoại ở chợ',()=>practice('Giao tiếp',true),'small'),
     action('Marketing cho quầy',()=>practice('Marketing',true),'small')
   );
+  townMarketGoods();
 }
 function warehouseView(){
   panel('Kho hàng','Anh Tín · “Giúp anh soạn đơn hoặc kiểm phiếu trước khi giao nhé.”','player');
@@ -316,7 +326,7 @@ function roomTopicView(){
 
 document.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>{
   const place=button.dataset.place;
-  if(villagePlaces[place]) visitPlace(place);
+  if(villagePlaces[place]&&button.closest('#world-plane')) visitPlace(place);
   else openView(place);
 });
 find('back').onclick=backFromGame;
@@ -353,11 +363,9 @@ function updateVillageTime(now=new Date()){
   }
 }
 function renderLandscape(){
-  if(roomId)drawStudyRoom(roomId,renderedPeriod,state.colorTheme);
-  else paintVillage(renderedPeriod,state.colorTheme);
+  if(roomId)drawStudyRoom(roomId,renderedPeriod);
+  else paintVillage(renderedPeriod);
 }
-if(!Object.hasOwn(colorThemes,state.colorTheme))state.colorTheme='pastel';
-document.documentElement.dataset.palette=state.colorTheme;
 if(!periodSettings.includes(state.periodMode))state.periodMode='auto';
 periodMode.value=state.periodMode;
 periodMode.addEventListener('change',()=>{
@@ -370,4 +378,9 @@ document.addEventListener('visibilitychange',()=>{
 });
 updateVillageTime();
 setInterval(()=>updateVillageTime(),5000);
+setInterval(()=>{
+  if(dialog.open&&view==='ranch')for(const button of content.querySelectorAll('[data-ready-at]')){
+    toggleHarvestCountdown(button,Number(button.dataset.readyAt),button.dataset.product);
+  }
+},500);
 renderHud();
