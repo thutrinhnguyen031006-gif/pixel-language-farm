@@ -55,6 +55,7 @@ function clearFriendActor() {
   friendActor=null;remotePosition=null;
 }
 function disconnectFriend() {
+  resetTownDuo();
   const current=session;
   session=null;
   current?.channel?.close();
@@ -110,6 +111,7 @@ function useFriendChannel(current,channel) {
     let packet;
     try {packet=JSON.parse(event.data);}catch{return;}
     if(!packet||typeof packet!=='object')return;
+    if(['duo-state','duo-answer','duo-retry'].includes(packet.type)){receiveTownDuo(packet);return;}
     if(packet.type==='hello' && validProfile(packet.profile) && packet.profile.id===current.remote?.id){
       current.remote={id:packet.profile.id,name:packet.profile.name.trim()};
       rememberFriend(current.remote);
@@ -119,8 +121,8 @@ function useFriendChannel(current,channel) {
     if(packet.type!=='position'||!current.remote||!playerAvatarIds.includes(packet.avatar)
       ||!Object.hasOwn(vectors,packet.direction)
       ||!Number.isInteger(packet.frame)||packet.frame<0||packet.frame>3
-      ||!Number.isFinite(packet.x)||!Number.isFinite(packet.y)||packet.x< -64||packet.x>384||packet.y< -112||packet.y>296
-      ||(packet.scene!=='village'&&!Object.hasOwn(schoolHouses,packet.scene)))return;
+      ||!Number.isFinite(packet.x)||!Number.isFinite(packet.y)||packet.x<townBounds.left||packet.x>townBounds.right||packet.y<townBounds.top||packet.y>townBounds.bottom
+      ||(packet.scene!=='village'&&!Object.hasOwn(allVillageRooms,packet.scene)))return;
     remotePosition=packet;
   };
 }
@@ -247,6 +249,7 @@ function friendsView() {
     friendAction('Nhận lời mời của '+invite.profile.name,()=>acceptInvite(invite));
   }
   if(session?.joined){
+    content.append(action('Chơi hội thoại hai người',()=>openView('townDuo')));
     friendAction('Rời phòng',()=>{disconnectFriend();setFriendStatus('Đã rời phòng.');});
   }else if(session?.code){
     if(session.role==='host'){

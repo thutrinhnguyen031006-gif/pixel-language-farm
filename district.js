@@ -1,7 +1,7 @@
 /* House topics refer to ordered entries in lessons.js. */
 const schoolHouses = {
   vocabulary: {
-    name:'Nhà Từ vựng', pin:[-28,-56], entry:[-28,-46], subject:'Từ vựng thông thường',
+    name:'Nhà Từ vựng', pin:[-39,-67], entry:[-38,-56], subject:'Từ vựng thông thường',
     roof:'#79B59A', wall:'#F2EAD0', rug:'#9BCFB6', accent:'#317A67',
     topics:[
       {title:'Làng quê & nông trại', cards:[0,1,2,3,4,5,14]},
@@ -10,7 +10,7 @@ const schoolHouses = {
     ]
   },
   conversation: {
-    name:'Nhà Giao tiếp', pin:[57,-56], entry:[57,-46], subject:'Giao tiếp',
+    name:'Nhà Giao tiếp', pin:[104,-61], entry:[104,-48], subject:'Giao tiếp',
     roof:'#D485AA', wall:'#FFDDEC', rug:'#F2BBD4', accent:'#A6547C',
     topics:[
       {title:'Mua sắm & thanh toán', cards:[0,1,2,11,12], scenarios:[0,1,2,7]},
@@ -19,7 +19,7 @@ const schoolHouses = {
     ]
   },
   marketing: {
-    name:'Nhà Marketing', pin:[142,-56], entry:[142,-46], subject:'Marketing',
+    name:'Nhà Marketing', pin:[203,-31], entry:[203,-19], subject:'Marketing',
     roof:'#D78E72', wall:'#F8EAC6', rug:'#EAB687', accent:'#AA574F',
     topics:[
       {title:'Thị trường & khách hàng', cards:[0,4,5,7,18], scenarios:[0]},
@@ -28,7 +28,7 @@ const schoolHouses = {
     ]
   },
   accounting: {
-    name:'Nhà Kế toán – Kiểm toán', pin:[227,-56], entry:[227,-46], subject:'Kế toán – Kiểm toán',
+    name:'Nhà Kế toán – Kiểm toán', pin:[405,264], entry:[404,273], subject:'Kế toán – Kiểm toán',
     roof:'#8F8CC6', wall:'#DCE0FB', rug:'#B9BFF8', accent:'#61569A',
     topics:[
       {title:'Sổ sách & giao dịch', cards:[0,1,2,4,9,10,15,16,17], scenarios:[0]},
@@ -37,49 +37,34 @@ const schoolHouses = {
     ]
   }
 };
-const colorThemes = {
-  pastel:{name:'Kẹo pastel', landscape:null},
-  forest:{name:'Rừng', landscape:['#A3C997','#D5E5B8','#679D58','#214B36','#EAD4B8','#8ECFC1']},
-  sunset:{name:'Hoàng hôn', landscape:['#D7AD9A','#F2C799','#C67E83','#70416B','#FDD990','#9BC4DB']},
-  ocean:{name:'Đại dương', landscape:['#9DD8CB','#C2F3F2','#46AEC5','#2D6794','#D1EBDD','#70CDD9']},
-  twilight:{name:'Chạng vạng', landscape:['#ADAED2','#D8C5E2','#8276AB','#524776','#E7C8BD','#8DB9DC']}
-};
+const allVillageRooms={...schoolHouses,...civicRooms};
 let roomId=null;
 let roomTopicIndex=0;
 const studySpots = [[99,101],[162,101],[226,101]];
 const roomLift=38;
 const roomObstacles = [[62,43,263,81],[72,83,113,97],[143,83,181,97],[212,83,251,97]];
 
-function drawSchoolDistrict(r,poly,house,colors) {
-  poly([[-64,-50],[252,-50],[252,-37],[151,-37],[146,-13],[154,12],[153,99],[141,101],[141,15],[132,-17],
-    [138,-37],[-63,-37]],artMix(colors.cream,'#AA885D',.35));
-  for(let i=0;i<59;i++){
-    const x=-60+i*5;
-    r(x,-45+(i*7)%8,2+(i%2),1,i%3===0?'#B99E78':'#E7D4AA');
-  }
+function drawSchoolDistrict(r,house,colors) {
   for(const [id,building] of Object.entries(schoolHouses)) {
     const [x]=building.pin;
-    house(x-25,-107,50,[building.roof,'#65516D','#F6DFC9'],building.wall,id);
-    r(x-27,-59,54,2,'#A8B698');
-    r(x-26,-61,4,4,'#885E72');r(x-25,-63,2,4,colors.mint);
-    r(x+23,-61,4,4,'#885E72');r(x+24,-63,2,4,colors.pink);
-    const flag=id==='marketing'?'#FDD990':building.rug;
-    r(x+27,-82,2,18,colors.ink);r(x+29,-81,10,7,flag);
-    r(x+29,-81,10,1,colors.paper);
-  }
-  for(const x of [-56,14,99,184,265]) {
-    r(x,-33,2,13,'#775B73');r(x-2,-35,6,5,colors.ink);r(x-1,-34,4,3,colors.cream);
-  }
-  for(const x of [-42,13,82,112,185,243,258]) {
-    r(x,-26,3,2,colors.lavender);r(x+1,-24,1,3,colors.ink);r(x+5,-22,2,2,colors.pink);
+    const y=building.entry[1]-73;
+    house(x-26,y,52,[building.roof,'#65516D','#F6DFC9'],building.wall,id);
+    const fenceY=building.entry[1]-13;
+    paintTownFence(r,x-38,fenceY,25,building.accent);
+    paintTownFence(r,x+14,fenceY,25,building.accent);
+    paintFlowerClump(r,x-32,fenceY-4,building.roof);
+    paintFlowerClump(r,x+30,fenceY-4,building.rug);
+    paintLantern(r,x+14,building.entry[1]-4);
+    r(x+35,y+27,2,16,colors.ink);r(x+37,y+28,8,6,building.rug);
+    r(x+37,y+28,8,1,colors.paper);
   }
 }
 
-function drawStudyRoom(id,period,theme) {
+function drawStudyRoom(id,period) {
   const canvas=document.getElementById('map');
   const {ctx,box:r,poly}=pixelPainter(canvas);
-  const house=schoolHouses[id];
-  const colors=paletteFor(theme);
+  const house=allVillageRooms[id];
+  const colors=villageColors;
   const dark=period==='night';
   r(0,0,canvas.width,canvas.height,dark?'#1a1e3e':'#ece7eb');
   for(let y=8;y<canvas.height;y+=14)for(let x=0;x<canvas.width;x+=14){
@@ -100,7 +85,7 @@ function drawStudyRoom(id,period,theme) {
   r(63,40,200,38,house.wall);
   r(63,71,200,6,'#9d7580');
   r(63,76,4,143,'#9d7580');r(258,76,5,143,'#9d7580');
-  const rug=colors===villageColors?house.rug:colors.lavender;
+  const rug=house.rug;
   poly([[94,130],[231,130],[238,137],[238,198],[231,205],[94,205],[87,198],[87,137]],house.accent);
   poly([[96,132],[229,132],[236,139],[236,196],[228,203],[97,203],[89,195],[89,140]],rug);
   r(99,137,126,2,'#f4e4cc');r(99,196,126,2,'#f4e4cc');
@@ -113,9 +98,22 @@ function drawStudyRoom(id,period,theme) {
   r(143,46,37,18,'#766080');r(145,48,33,14,house.accent);
   for(let i=0;i<4;i++)r(150+i*6,50+i%2*3,4,2,'#F8EAC6');
   for(const x of [68,256])drawFurniture(ctx,'bookcase',x,82,27,42);
-  studySpots.forEach(([x,y],index)=>{
-    if(!drawFurniture(ctx,id,x,y,52,44))paintDeskDetails(r,id,x,y,rug,index);
+  if(civicRooms[id]){
+    const attendant=id==='school'?'teacher':'nurse';
+    drawAtlasSprite(ctx,townPeople,4,peopleTiles[attendant],124,109,24,31);
+  }
+  const furniture=id==='school'?'vocabulary':id==='clinic'?'accounting':id;
+  house.topics.forEach((_,index)=>{
+    const [x,y]=studySpots[index];
+    if(!drawFurniture(ctx,furniture,x,y,52,44))paintDeskDetails(r,furniture,x,y,rug,index);
   });
+  if(id==='clinic'){
+    r(147,49,30,13,'#EDF0DE');r(159,51,5,9,'#6EA98F');r(155,53,13,5,'#6EA98F');
+  }
+  if(id==='school'){
+    r(148,48,28,13,'#556B64');
+    for(let j=0;j<4;j++)r(152+j*5,52+(j%2)*4,3,1,'#F8EAC6');
+  }
   for(const x of [64,255]){
     r(x,47,3,10,'#694356');r(x-1,50,5,4,'#B47D70');
     r(x,50,3,3,'#F1C18D');r(x+1,49,1,3,'#FDE5B0');

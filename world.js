@@ -7,18 +7,18 @@ const villagePlaces={
   square:{name:'Quảng trường',pin:[177,126],entry:[157,145],scene:[154,119]},
   garden:{name:'Vườn hoa',pin:[-31,83],entry:[-32,88],scene:[-32,54]},
   dock:{name:'Bến suối',pin:[331,151],entry:[326,150],scene:[326,123]},
-  ...schoolHouses
+  ...schoolHouses,
+  ...townPlaces
 };
 const avatarStyles={
   mam:{name:'Mầm',hair:'#795367',shine:'#ad7894',skin:'#f0bc94',shirt:'#81b59c',detail:'#F8EAC6',pants:'#54517b',hat:'#e4af77'},
   mi:{name:'Mi',hair:'#744861',shine:'#c177a3',skin:'#f3b78f',shirt:'#e79cbc',detail:'#FFDDEC',pants:'#65517c'},
   binh:{name:'Bình',hair:'#42354e',shine:'#79617f',skin:'#c98b67',shirt:'#9fabe4',detail:'#A0E6EA',pants:'#4c425f',hat:'#91bbae'},
   an:{name:'An',hair:'#724b46',shine:'#a37864',skin:'#de9d77',shirt:'#e7c781',detail:'#F8EAC6',pants:'#6f587f'},
-  grandma:{name:'Bà Mận',hair:'#a8a0b7',shine:'#eeecf1',skin:'#e6b49a',shirt:'#B9BFF8',detail:'#FFB9D9',pants:'#605175'},
-  vendor:{name:'Chị Nhi',hair:'#694761',shine:'#9d668c',skin:'#e5a885',shirt:'#c6759c',detail:'#F8EAC6',pants:'#554065'},
-  keeper:{name:'Anh Tín',hair:'#473d57',shine:'#735f7b',skin:'#be876e',shirt:'#75a392',detail:'#A0E6EA',pants:'#494968',hat:'#97a5d7'}
+  lan:{name:'Lan',hair:'#423643',shine:'#8f5d79',skin:'#c58d73',shirt:'#bc829c',detail:'#f2c6aa',pants:'#484b67',hat:'#b282a5'},
+  khoi:{name:'Khôi',hair:'#48394f',shine:'#866274',skin:'#a97060',shirt:'#608ca0',detail:'#c2d1b7',pants:'#474a6e'}
 };
-const playerAvatarIds=['mam','mi','binh','an'];
+const playerAvatarIds=['mam','mi','binh','an','lan','khoi'];
 if(!playerAvatarIds.includes(state.avatar))state.avatar='mam';
 const worldCanvas=find('map');
 const viewport=find('world-viewport');
@@ -42,38 +42,76 @@ const heldButtons=new Map();
 const vectors={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
 const keyDirections={ArrowUp:'up',KeyW:'up',ArrowLeft:'left',KeyA:'left',ArrowDown:'down',KeyS:'down',ArrowRight:'right',KeyD:'right'};
 
-function personSprite(canvas, look, direction='down', frame=0){
+function personSprite(canvas,look,direction='down',frame=0){
   const {ctx,box:r}=pixelPainter(canvas);
-  ctx.clearRect(0,0,20,24);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();ctx.scale(canvas.width/40,canvas.height/48);
   const side=direction==='left'||direction==='right';
   const back=direction==='up';
-  const shift=frame===1?-1:frame===3?1:0;
-  const bob=shift?0:1;
-  const x=direction==='left'?-1:direction==='right'?1:0;
-  r(5,22,10,2,'#4836504d');r(4,22,12,1,'#4836504d');
-  r(6,18,3,4+shift,avatarStroke);r(11,18,3,4-shift,avatarStroke);
-  r(7,18,2,3+shift,look.pants);r(11,18,2,3-shift,look.pants);
-  r(6,13+bob,8,6,avatarStroke);r(5+x,14+bob,10,4,avatarStroke);
-  r(7,14+bob,6,4,look.shirt);r(5+x,16+bob,2,2,look.skin);r(13+x,16+bob,2,2,look.skin);
-  r(8,15+bob,4,2,look.detail);
-  r(5+x,3+bob,10,11,avatarStroke);r(4+x,5+bob,12,7,avatarStroke);
-  r(6+x,4+bob,8,4,look.hair);r(5+x,6+bob,10,5,look.hair);
-  r(6+x,5+bob,5,1,look.shine);r(11+x,6+bob,3,1,look.shine);
+  const mirror=direction==='left';
+  if(mirror){ctx.translate(40,0);ctx.scale(-1,1);}
+  const stride=frame===1?2:frame===3?-2:0;
+  const lift=stride?0:1;
+  const skinShade=artMix(look.skin,'#8D5060',.40);
+  const skinLight=artMix(look.skin,'#FFE5B9',.45);
+  const wool=artMix(look.shirt,'#433D5F',.25);
+  const seam=artMix(look.detail,'#FFE6B2',.30);
+  const hairDark=artMix(look.hair,'#352D43',.48);
+  const hairLight=artMix(look.hair,look.shine,.68);
+  const edge=avatarStroke;
+  r(8,44,24,3,'#523D5B44');r(10,43,19,1,'#523D5B44');
+  for(const [x,step] of [[13,stride],[22,-stride]]){
+    const y=37+step;
+    r(x,y,7,8,edge);r(x+1,y,5,6,look.pants);
+    r(x+2,y+1,2,4,artMix(look.pants,look.shine,.38));
+    r(x-1,y+6,8,3,'#473842');r(x,y+6,5,1,'#997367');
+  }
+  const base=27+lift;
+  r(12,base+1,17,12,edge);r(9,base+3,23,6,edge);
+  r(14,base+2,13,10,look.shirt);
+  r(14,base+3,2,8,wool);r(24,base+4,3,6,wool);
+  r(11,base+4,4,4,wool);r(27,base+4,4,4,look.shirt);
+  r(10,base+8,3,3,skinShade);r(28,base+8,3,3,look.skin);
+  r(11,base+8,2,1,skinLight);r(29,base+9,1,1,skinShade);
+  r(17,base+1,6,3,look.detail);r(19,base+2,2,2,seam);
+  r(17,base+6,7,4,look.detail);r(18,base+7,5,2,wool);
+  r(17,base+10,7,1,seam);r(16,base+11,10,1,'#806275');
+  for(const dx of [16,24]){r(dx,base+3,1,7,seam);r(dx,base+6,1,1,'#E9C37A');}
+  if(back){r(15,base+3,12,9,edge);r(16,base+4,10,7,look.hat||look.detail);r(18,base+6,6,1,seam);}
+  const offset=side?1:0;
+  const y=5+lift;
+  r(13+offset,y,14,2,edge);r(10+offset,y+2,20,3,edge);
+  r(8+offset,y+5,24,13,edge);r(10+offset,y+17,20,5,edge);
+  r(13+offset,y+22,14,3,edge);
+  r(12+offset,y+3,17,5,look.hair);r(10+offset,y+6,20,12,look.hair);
+  r(11+offset,y+8,5,7,hairDark);r(26+offset,y+8,4,8,hairDark);
+  r(14+offset,y+3,8,2,hairLight);r(12+offset,y+5,11,2,look.shine);r(25+offset,y+5,3,2,hairLight);
+  for(const [dx,dy,width] of [[12,7,6],[15,5,3],[19,7,5],[21,9,5],[13,11,3],[25,7,3]]){
+    r(dx+offset,y+dy,width,1,hairLight);
+  }
   if(back){
-    r(6,8+bob,8,5,look.hair);r(7,12+bob,5,1,look.shine);
+    r(11,y+15,18,5,look.hair);r(13,y+20,14,2,hairDark);
+    r(15,y+16,5,1,look.shine);r(22,y+14,6,1,hairLight);
   }else{
-    r(6+x,8+bob,8,4,look.skin);r(7+x,12+bob,6,2,look.skin);
-    // Both eyes appear in the front and three-quarter walk frames.
-    const farEye=side?(direction==='left'?10:8):7;
-    const nearEye=side?(direction==='left'?6:13):12;
-    r(farEye,9+bob,1,2,avatarStroke);r(nearEye,9+bob,1,2,avatarStroke);
-    r(farEye,9+bob,1,1,'#694C63');r(nearEye,9+bob,1,1,'#694C63');
-    r(9+x,12+bob,2,1,'#b46b78');
+    r(13+offset,y+10,14,11,skinShade);r(12+offset,y+13,17,5,look.skin);
+    r(14+offset,y+10,12,9,look.skin);r(15+offset,y+20,9,2,look.skin);
+    r(16+offset,y+11,8,2,skinLight);
+    r(12+offset,y+14,2,4,skinShade);r(27+offset,y+14,2,3,skinLight);
+    const leftEye=side?17:15,rightEye=side?26:24;
+    for(const x of [leftEye,rightEye]){
+      r(x-1,y+12,4,1,hairDark);r(x,y+14,2,3,edge);r(x,y+14,1,1,'#FFF3D4');
+      r(x-1,y+18,3,1,'#D38480');
+    }
+    r(side?23:20,y+17,2,1,skinLight);r(19+offset,y+20,4,1,'#A86171');
   }
   if(look.hat){
-    r(6+x,2+bob,8,4,avatarStroke);r(7+x,2+bob,6,3,look.hat);
-    r(4+x,5+bob,12,2,avatarStroke);r(5+x,5+bob,10,1,look.hat);
+    r(12+offset,y-3,16,6,edge);r(14+offset,y-4,12,3,edge);
+    r(13+offset,y-2,14,5,look.hat);r(15+offset,y-3,9,2,look.hat);
+    r(15+offset,y-2,7,1,artMix(look.hat,'#FFE8B8',.5));
+    r(12+offset,y+1,17,2,artMix(look.hat,edge,.40));
+    r(8+offset,y+3,25,3,edge);r(9+offset,y+3,23,1,look.hat);
   }
+  ctx.restore();
 }
 function catSprite(canvas,direction,frame){
   const {ctx,box:r}=pixelPainter(canvas);
@@ -99,7 +137,7 @@ function catSprite(canvas,direction,frame){
 }
 function addActor(name,cat=false){
   const sprite=document.createElement('canvas');
-  sprite.width=20;sprite.height=cat?14:24;sprite.className=cat?'actor cat':'actor';
+  sprite.width=cat?20:40;sprite.height=cat?14:48;sprite.className=cat?'actor cat':'actor';
   actorLayer.append(sprite);
   const label=name?document.createElement('span'):null;
   if(label){label.className='actor-name';label.textContent=name;actorLayer.append(label);}
@@ -113,31 +151,19 @@ function setActorPosition(actor,x,y){
   actor.sprite.style.left=left+'px';actor.sprite.style.top=top+'px';
   actor.sprite.style.zIndex=top;
   if(actor.label){
-    actor.label.style.left=left+'px';actor.label.style.top=(top-24)+'px';actor.label.style.zIndex=top;
+    actor.label.style.left=left+'px';actor.label.style.top=(top-27)+'px';actor.label.style.zIndex=top;
   }
-}
-const residents=[
-  {id:'grandma',at:[98,116],direction:'down'},
-  {id:'vendor',at:[201,107],direction:'right'},
-  {id:'keeper',at:[271,174],direction:'left'}
-];
-const residentActors=[];
-for(const resident of residents){
-  const look=avatarStyles[resident.id];
-  const drawing=addActor(look.name);
-  personSprite(drawing.sprite,look,resident.direction);
-  setActorPosition(drawing,...resident.at);
-  residentActors.push(drawing);
 }
 const petActor=addActor(null,true);
 const playerActor=addActor(avatarStyles[state.avatar].name);
 playerActor.label.classList.add('hero-name');
-for(const [id,house] of Object.entries(schoolHouses)){
+for(const [id,house] of Object.entries({...schoolHouses,...townPlaces})){
   const button=action(house.name,()=>visitPlace(id),'marker school-marker');
   button.dataset.place=id;
-  button.style.setProperty('--house-swatch',house.roof);
+  button.style.setProperty('--house-swatch',house.roof??'#B58F69');
   find('house-markers').append(button);
 }
+buildTownSceneActors();
 const villageMarkers=[...plane.querySelectorAll('.marker')];
 for(const marker of villageMarkers){
   const [x,y]=villagePlaces[marker.dataset.place].pin;
@@ -162,11 +188,11 @@ function cameraFrame(){
   const {clientWidth:w,clientHeight:h}=viewport;
   if(!w||!h)return;
   const width=worldCanvas.width,height=worldCanvas.height;
-  const scale=Math.max(w/width,h/height,roomId?Math.min(w/246,h/218):Math.min(w/340,h/236));
+  const scale=Math.max(w/width,h/height,roomId?Math.min(w/246,h/218):Math.min(w/342,h/260));
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
   const x=clamp(w/2-(player.x+worldOrigin.x)*scale,w-width*scale,0);
   const y=clamp(h/2-(player.y+sceneOffsetY())*scale,h-height*scale,0);
-  if(x===camera.x&&y===camera.y&&scale===camera.zoom)return;
+  if(Math.round(x)===camera.x&&Math.round(y)===camera.y&&scale===camera.zoom)return;
   camera={x:Math.round(x),y:Math.round(y),zoom:scale};
   viewport.parentElement.style.setProperty('--world-zoom',scale);
   plane.style.transform='translate('+camera.x+'px,'+camera.y+'px) scale('+scale+')';
@@ -174,15 +200,17 @@ function cameraFrame(){
 const walls=[
   [45,49,97,96],[200,43,255,86],[226,118,279,169],[143,102,165,129],
   [54,129,112,140],[64,144,102,170],[-58,34,-8,68],
-  [282,-108,320,-48],[266,-48,305,0],[255,0,286,45],[269,42,309,70],[301,55,342,88],[340,70,384,107],
-  ...Object.values(schoolHouses).map(house=>[house.pin[0]-27,-105,house.pin[0]+27,-58])
+  ...townWalls,
+  ...Object.values(schoolHouses).map(house=>[house.pin[0]-29,house.entry[1]-72,house.pin[0]+29,house.entry[1]-18])
 ];
 function walkable(x,y){
-  const inside=roomId?x>=68&&x<=252&&y>=78&&y<=214:x>=-60&&x<=380&&y>=-108&&y<=292;
-  return inside&&
+  const inside=roomId?x>=68&&x<=252&&y>=78&&y<=214:
+    x>=townBounds.left&&x<=townBounds.right&&y>=townBounds.top&&y<=townBounds.bottom;
+  return inside&&(roomId||!inTownWater(x,y))&&
     !(roomId?roomObstacles:walls).some(([left,top,right,bottom])=>x>left-2&&x<right+2&&y>top-2&&y<bottom+2);
 }
-const grid={left:-60,top:-108,step:4,cols:111,rows:101};
+const grid={left:townBounds.left,top:townBounds.top,step:4,
+  cols:(townBounds.right-townBounds.left)/4+1,rows:(townBounds.bottom-townBounds.top)/4+1};
 function navPoint(id){
   return {x:grid.left+(id%grid.cols)*grid.step,y:grid.top+Math.floor(id/grid.cols)*grid.step};
 }
@@ -242,7 +270,7 @@ function goTo(x,y,place=null){
 }
 function visitPlace(place){
   stopRoute();
-  if(schoolHouses[place])enterStudyHouse(place);
+  if(allVillageRooms[place])enterStudyHouse(place);
   else openView(place);
 }
 function finishRoute(){
@@ -303,6 +331,7 @@ function updateWorld(now){
   }else playerMoving=false;
   elapsedWalk=playerMoving?elapsedWalk+dt:0;
   player.frame=playerMoving?Math.floor(elapsedWalk*11)%4:0;
+  updateTownScene(dt);
   drawActors();
   cameraFrame();
   if(typeof syncFriendPosition==='function')syncFriendPosition(now);
@@ -389,24 +418,10 @@ function avatarView(){
     },'choice avatar-option');
     card.setAttribute('aria-pressed',String(state.avatar===id));
     const sprite=document.createElement('canvas');
-    sprite.width=20;sprite.height=24;sprite.setAttribute('aria-hidden','true');
+    sprite.width=40;sprite.height=48;sprite.setAttribute('aria-hidden','true');
     personSprite(sprite,look);
     card.prepend(sprite);choices.append(card);
   }
-  const colors=group('palette-picker');
-  const label=document.createElement('label');
-  label.htmlFor='color-theme';
-  label.textContent='Bảng màu';
-  const select=document.createElement('select');
-  select.id='color-theme';select.className='period-select';
-  for(const [id,theme] of Object.entries(colorThemes))select.add(new Option(theme.name,id));
-  select.value=state.colorTheme;
-  select.onchange=()=>{
-    state.colorTheme=select.value;
-    document.documentElement.dataset.palette=state.colorTheme;
-    commit();renderLandscape();
-  };
-  colors.append(label,select);
 }
 function gardenView(){
   panel('Vườn hoa','Bà Mận thường đem hoa từ góc vườn này ra trang trí quầy hội chợ.');
@@ -424,14 +439,11 @@ function positionMarker(marker,x,y){
   marker.style.setProperty('--marker-y',(y+sceneOffsetY())+'px');
 }
 function showDistrictScene(){
-  const house=schoolHouses[roomId];
+  const house=allVillageRooms[roomId];
   stage.dataset.scene=roomId??'village';
   find('scene-sign').hidden=!house;
   find('room-exit').hidden=!house;
   for(const marker of villageMarkers)marker.hidden=Boolean(house);
-  for(const resident of residentActors){
-    resident.sprite.hidden=Boolean(house);resident.label.hidden=Boolean(house);
-  }
   const marks=find('room-markers');
   marks.replaceChildren();
   if(house){
@@ -439,7 +451,7 @@ function showDistrictScene(){
     find('scene-caption').textContent='Chạm vào bàn để học';
     house.topics.forEach((activity,index)=>{
       const button=action(activity.title,()=>{
-        roomTopicIndex=index;openView('roomTopic');
+        roomTopicIndex=index;openView(civicRooms[roomId]?'civicTopic':'roomTopic');
       },'marker room-marker');
       positionMarker(button,studySpots[index][0],studySpots[index][1]+11+(index%2)*15);
       marks.append(button);
@@ -450,11 +462,26 @@ function showDistrictScene(){
   renderLandscape();
   drawActors();
   cameraFrame();
-  viewport.getAnimations().forEach(animation=>animation.cancel());
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    viewport.animate([{opacity:.2,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],
-      {duration:260,easing:'ease-out'});
-  }
+  playMapTransition();
+}
+function playMapTransition(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const layer=find('scene-transition');
+  layer.getAnimations().forEach(animation=>animation.cancel());
+  layer.animate([
+    {opacity:1,clipPath:'inset(0 round 0px)'},
+    {opacity:1,clipPath:'inset(0 round 0px)',offset:.18},
+    {opacity:0,clipPath:'inset(0 round 40%)'}
+  ],{duration:410,easing:'steps(8,end)'});
+}
+function civicTopicView(){
+  const room=civicRooms[roomId];
+  const activity=room?.topics[roomTopicIndex];
+  if(!activity){panel('Khu công cộng','Chọn một bàn để bắt đầu.');return;}
+  if(activity.npc){activeTownNpc=activity.npc;townNpcView();return;}
+  if(activity.duo){townDuoView();return;}
+  panel(activity.title,room.name+' · Chọn câu nói phù hợp để đáp lại.');
+  content.append(action('Bắt đầu hội thoại',()=>startTownActivity(activity.activity)));
 }
 const stage=viewport.parentElement;
 let villageReturn=null;
@@ -466,7 +493,7 @@ function resetPosition(x,y){
 }
 function enterStudyHouse(id){
   if(dialog.open)dialog.close();
-  villageReturn=schoolHouses[id].entry;
+  villageReturn=allVillageRooms[id].entry;
   roomId=id;
   resetPosition(162,176);
   showDistrictScene();

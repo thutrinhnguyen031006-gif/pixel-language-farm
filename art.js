@@ -60,34 +60,30 @@ const villageColors = {
   cream:'#F8EAC6', paper:'#F8F5EE', pink:'#FFB9D9', blush:'#FFDDEC',
   mint:'#B2E7BC', stream:'#A0E6EA', lavender:'#B9BFF8', ink:'#5A4E72'
 };
-const worldOrigin={x:64,y:112};
-function paletteFor(theme) {
-  const tones=colorThemes[theme]?.landscape;
-  if(!tones)return villageColors;
-  const [mint,light,mid,ink,cream,stream]=tones;
-  return {...villageColors,mint,blush:light,pink:mid,ink,cream,stream,lavender:light};
-}
-const nightLights = [
-  [70,87,29],[156,108,25],[218,72,35],[244,75,28],[253,159,29],[-31,72,24],[329,152,22],[147,132,19],[256,73,22],[-28,-65,31],[57,-65,31],[142,-65,31],[227,-65,31]
+const worldOrigin={x:96,y:144};
+const nightLights=[
+  [70,87,29],[156,108,25],[218,72,35],[244,75,28],[253,159,29],[-31,72,24],[329,152,22],
+  [-25,-60,22],[118,-52,22],[217,-23,22],[418,269,23],[429,167,29],[369,54,31],
+  [-2,246,26],[201,221,24],[415,137,20]
 ];
-function paintVillage(period,theme) {
+function paintVillage(period) {
   const canvas=document.getElementById('map');
   const {ctx,box:r,poly}=pixelPainter(canvas);
-  const colors=paletteFor(theme);
+  const colors=villageColors;
   ctx.save();
   ctx.translate(worldOrigin.x,worldOrigin.y);
   let seed=12417;
   function pick(n){seed=(seed*1664525+1013904223)>>>0;return (seed>>>8)%n;}
-  paintTurf(r,pick,canvas.width,canvas.height,colors,theme);
-  const river=[[292,-112],[322,-112],[313,-48],[292,0],[279,26],[285,44],[303,55],[334,61],[384,81],[384,111],
-    [337,90],[300,82],[276,70],[256,51],[249,30],[263,-1],[285,-48]];
+  paintTurf(r,pick,canvas.width,canvas.height,colors);
+  const river=waterwayPolygon;
   poly(river.map(([x,y])=>[x-5,y+4]),'#738569');
   poly(river.map(([x,y])=>[x-2,y+2]),'#C1AD82');
   poly(river,'#78A491');
   const pool=artMix(colors.stream,'#276B74',.39);
-  poly([[298,-112],[317,-112],[309,-48],[288,0],[275,26],[280,46],[301,62],[333,66],[384,86],[384,104],
-    [337,84],[301,77],[278,65],[259,48],[253,31],[270,0],[291,-48]],pool);
-  textureSurface(ctx,r,pick,pool,artMix(pool,'#2C6A7F',.24),artMix(pool,'#E0ECD0',.53),'water',1200);
+  poly([[295,-144],[317,-144],[309,-48],[288,0],[275,26],[280,46],[301,62],[333,66],
+    [384,84],[441,102],[496,108],[496,125],[445,120],[384,103],[337,84],[301,77],
+    [278,65],[259,48],[253,31],[270,0],[291,-48]],pool);
+  textureSurface(ctx,r,pick,pool,artMix(pool,'#2C6A7F',.24),artMix(pool,'#E0ECD0',.53),'water',1450);
   for(const [x,y] of [[266,15],[261,34],[272,47],[284,58],[307,68],[292,67],[310,77],[273,8]]){r(x,y,7,1,'#d2f6ee');r(x+2,y+2,3,1,'#8ccfda');}
   const paths=[
     [[-64,48],[-41,51],[-27,65],[-21,85],[1,105],[54,100],[75,92],[79,105],[56,112],[0,118],[-33,91],[-39,70],[-50,61],[-64,61]],
@@ -101,7 +97,13 @@ function paintVillage(period,theme) {
     poly(path,road);
   }
   textureSurface(ctx,r,pick,road,artMix(road,'#9B795F',.34),artMix(road,'#FBEDBF',.52),'stone',2400);
+  paintTownRoads(poly,r,ctx,pick);
+  paintTownBridge(r);
   function tree(x,y,tone){
+    const base=y+30;
+    const sectors=[[-61,189,70,263],[365,0,447,79],[416,127,485,193],[362,193,444,279],
+      [-77,-132,1,-52],[61,-128,145,-47],[161,-95,243,-19]];
+    if(sectors.some(([left,top,right,bottom])=>x>=left&&x<=right&&base>=top&&base<=bottom))return;
     const variety=tone===1?'blossom':tone===2?'spruce':x>=270?'willow':'oak';
     const spread=tone===2?32:42;
     const height=tone===2?46:42;
@@ -109,7 +111,7 @@ function paintVillage(period,theme) {
     r(x-10,y+24,23,4,'#8bb696');
     r(x-3,y+13,6,12,'#8c6777');r(x-2,y+16,2,8,'#c4958e');
     r(x-5,y+24,10,2,'#906d7e');
-    const [shadow,mid,light,tip]=theme&&theme!=='pastel'?[colors.ink,colors.pink,colors.mint,colors.blush]:tone===1
+    const [shadow,mid,light,tip]=tone===1
       ? ['#9c668f','#de91b6',colors.pink,colors.blush]
       : tone===2
         ? ['#7976a6','#949bd9',colors.lavender,'#d7dcfc']
@@ -156,7 +158,7 @@ function paintVillage(period,theme) {
     for(const xx of [x+5,x+w-13]){r(xx,y+29,8,8,colors.ink);r(xx+1,y+30,6,6,colors.stream);r(xx+3,y+30,1,6,colors.cream);r(xx,y+37,8,2,'#a3839a');}
     r(x+w/2-8,y+49,16,2,'#ceb59f');
   }
-  drawSchoolDistrict(r,poly,house,colors);
+  drawSchoolDistrict(r,house,colors);
   house(48,47,46,[colors.pink,'#926486',colors.blush],colors.cream,'cottage');
   house(230,118,45,[colors.lavender,colors.ink,'#dce0ff'],colors.cream,'warehouse');
   if(!drawScenerySprite(ctx,'market',226,88,72,59)){
@@ -189,6 +191,7 @@ function paintVillage(period,theme) {
   paintLantern(r,147,136);
   paintLantern(r,324,152);
   paintFarmBeds(r);
+  paintTownPlaces(r,ctx);
   if(!drawScenerySprite(ctx,'well',154,129,33,39)){
     r(145,114,19,14,'#7c7e62');r(146,114,17,9,'#b9b38d');r(149,116,11,4,colors.stream);r(148,121,2,6,'#d4c79d');r(156,123,2,4,'#d4c79d');r(147,106,2,11,'#755439');r(161,106,2,11,'#755439');r(144,104,22,4,colors.pink);
   }
@@ -210,7 +213,10 @@ function paintVillage(period,theme) {
   for(const [x,y] of [[246,39],[279,84],[185,49],[25,113],[110,192]]){
     r(x,y+2,6,3,'#8d829b');r(x+1,y,4,3,'#c4b9ce');r(x+1,y,2,1,colors.paper);
   }
-  for(const [x,y] of [[-54,-83],[6,-94],[83,-95],[171,-93],[262,-78],[329,-77],[365,-87],[340,-26],[-47,-12],[256,-10],[355,268]])tree(x,y,(x+400)%3);
+  for(const [x,y] of [[-54,-83],[6,-94],[83,-95],[171,-93],[262,-78],[329,-77],[365,-87],[340,-26],[-47,-12],[256,-10],[347,292],[-76,278],[-32,280],[8,287],[63,296],[108,288],[200,290],
+    [244,284],[286,305],[329,308],[402,292],[455,281],[481,261],
+    [-79,-119],[8,-123],[162,-122],[244,-120],[345,-112],[391,-104],[462,-106],
+    [472,-23],[464,19],[473,55],[367,-35],[334,78],[485,121],[481,176],[466,225]])tree(x,y,(x+400)%3);
   ctx.restore();
   if(period==='night') shadeVillage(ctx,canvas.width,canvas.height);
 }

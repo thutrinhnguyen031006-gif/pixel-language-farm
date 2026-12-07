@@ -34,10 +34,18 @@ Tiến độ dùng localStorage của trang. Mỗi trình duyệt và mỗi đ�
 ## Nhà học và bạn bè
 
 - `district.js` chứa bốn nhà học, các chủ đề, bảng màu và nội thất pixel. `lessons.js` chứa thẻ từ và tình huống. Mỗi bàn mở một nhóm bài ở cả hai ngôn ngữ.
-- Đổi bảng màu trong **Nhân vật → Bảng màu**. Chế độ ngày và đêm tiếp tục hoạt động với mỗi bảng màu.
+- Màu nền và đồ vật được phối theo từng khu. Đồng hồ điều khiển ánh sáng ban ngày và ban đêm.
 - Chọn **Bạn bè → Tạo link mời**. Bạn mở link và gửi lại mã phản hồi. Dán mã vào phòng đã tạo để ghép hai trình duyệt. Danh sách bạn được lưu trên thiết bị. Hai người nhìn thấy nhau khi ở cùng khu và học theo tiến độ riêng.
 - `friends.js` dùng WebRTC và STUN. Bản tĩnh chưa có dịch vụ chuyển tiếp TURN. Một số mạng có thể cần hai người dùng cùng Wi-Fi.
 
 ## Đồ họa làng ven suối
 
 Bản đồ dùng sprite riêng cho bốn loại cây, bốn nhà học, nhà bà, kho, chợ và giếng. Nội thất có bàn đọc, bàn trà, bàn thiết kế, bàn kế toán, tủ sách và chậu hoa. Thảm cỏ, đường, dòng nước, luống trồng và ánh đèn được vẽ bằng Canvas để dùng với chế độ ngày–đêm và bảng màu. Xem cách sắp xếp sprite trong [assets/README.md](assets/README.md).
+
+## Thị trấn và chuyến giao đầu tiên
+
+- Dùng **Bản đồ** để tìm trường, bệnh viện, trại và bến xe. Tại bến, một chuyến taxi tốn 2 xu.
+- Sau khi mở quầy hội chợ, nói chuyện với cô Hà để nhận giấy mời. Giao cho y tá Vy, sau đó mang một quả trứng gà đến chị Nhi. Các bước có trong **Nhiệm vụ**.
+- Trong **Chăn nuôi**, mua con giống và cám, cho ăn rồi chờ thu sản phẩm. Sản phẩm bán được ở chợ. Đồng hồ nuôi tiếp tục tính thời gian khi đóng game.
+- Trường, bệnh viện và chợ có lượt thoại tiếng Anh hoặc tiếng Hàn. Trong phòng bạn bè, hai người có thể chọn **Chơi hội thoại hai người** rồi thay phiên chọn câu đáp.
+- `town.js` chứa nội dung, tiến độ câu chuyện và chăn nuôi. `town-art.js` chứa màu từng khu, xe, người đi chợ và sprite vật nuôi.
