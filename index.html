@@ -1,70 +1,595 @@
 <!doctype html>
 <html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18251c">
+<title>Làng Mầm · Game nông trại pixel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
+:root{--bg:#18251c;--panel:#243426;--border:#455b3d;--ink:#f9f0d7;--muted:#c6cdb2;--gold:#ffd481;--green:#bad57e;--pixel:"Pixelify Sans",monospace;--body:"Be Vietnam Pro",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#293b28 0,transparent 56%),var(--bg);font:14px/1.55 var(--body);color:var(--ink);min-height:100vh}button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}a{color:inherit}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #fff0a8;outline-offset:3px}button:disabled{opacity:.48;cursor:default}.wrap{width:min(1140px,calc(100% - 44px));margin:auto}.top{background:#17251be8;border-bottom:2px solid #344532}.top-inner{min-height:72px;display:flex;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:8px;font:700 33px/1 var(--pixel);text-decoration:none;color:var(--gold);white-space:nowrap;margin-right:auto}.brand canvas{width:35px}.counters{display:flex;gap:6px}.counter,.language select{min-height:40px;background:#263629;border:1px solid var(--border);border-radius:3px;padding:5px 9px;font-weight:700}.counter{display:flex;align-items:center;gap:5px;white-space:nowrap}.counter canvas{width:21px}.language select{cursor:pointer}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}main{padding:28px 0 20px}.titleline{display:flex;justify-content:space-between;align-items:end;gap:8px;margin-bottom:17px}.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--gold);margin:0 0 5px}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(29px,4vw,43px);margin:0;font-weight:800;line-height:1.17;letter-spacing:-.045em}.season{background:#554124;border:1px solid #9a733b;color:#ffdb99;font-size:10px;letter-spacing:.12em;padding:6px 9px;font-weight:800;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(245px,1fr);gap:17px;align-items:start}.map{position:relative;border:3px solid #607345;box-shadow:0 0 0 3px #111c14;overflow:hidden;background:#82a74b}.map>canvas{display:block;width:100%;height:auto}.marker{position:absolute;transform:translate(-50%,-50%);background:#342c20;color:#fff2cb;border:2px solid #edc77d;box-shadow:0 3px #191d16;font-size:clamp(11px,1.25vw,14px);padding:3px 8px;min-height:34px;font-weight:800;white-space:nowrap;transition:background .15s,color .15s}.marker:hover,.marker:focus-visible{background:#f6d489;color:#30261a;z-index:2}.marker:active{translate:0 2px;box-shadow:none}.home{left:22%;top:44%}.farm{left:28%;top:82%}.market{left:70%;top:44%}.warehouse{left:79%;top:76%}.square{left:48%;top:65%}.map-footer{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-top:11px}.quest,.note,.shortcuts button{background:var(--panel);border:1px solid var(--border);box-shadow:0 3px #111c14}.quest{padding:18px}.quest h2{font-size:21px;line-height:1.25;margin:8px 0}.quest p,.note p{color:var(--muted);font-size:13px;margin-bottom:13px}.quest .eyebrow{color:var(--gold);font-size:10px}.steps{list-style:none;padding:0;margin:0 0 15px;display:grid;gap:7px}.steps li{font-size:12px;color:var(--muted);display:flex;gap:8px}.steps .done{color:var(--green)}.note{margin-top:14px;display:flex;gap:9px;padding:13px;align-items:start}.note canvas{width:43px;flex:none;background:#3d4c31}.note p{margin:3px 0 0}.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.shortcuts button{display:flex;justify-content:center;gap:7px;align-items:center;min-height:51px;font-weight:700;padding:5px}.shortcuts button:hover,.small:hover{background:#364a32}.shortcuts canvas{width:25px}canvas{image-rendering:pixelated}footer{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;margin-top:18px}footer a{text-underline-offset:3px}.action,.small,.choice,.plot{border:1px solid var(--border);min-height:44px;padding:8px 12px;font-weight:700;background:#31452f;box-shadow:0 3px #152218}.action{background:var(--gold);color:#332519;border-color:#e9a95c}.action:hover{background:#ffe5ac}.action:active,.choice:active,.plot:active,.shortcuts button:active{translate:0 2px;box-shadow:none}.wide{width:100%}dialog{color:var(--ink);background:#223125;border:2px solid #8c9a66;box-shadow:0 6px 0 #111b13;padding:17px;width:min(520px,calc(100% - 24px));max-height:90dvh;overflow:auto}dialog::backdrop{background:#0d150dd0}.dialog-head{display:flex;justify-content:space-between;margin-bottom:14px}.small{min-width:44px}.dialog-head button[hidden]{display:none}.dialog-head #close{margin-left:auto}#content h2{font-size:24px;margin-bottom:5px;line-height:1.3}#content p{color:var(--muted);margin-bottom:12px}.choices,.trade,.plots{display:grid;gap:9px;margin:12px 0}.plots,.trade{grid-template-columns:1fr 1fr}.plot{display:grid;justify-items:center;background:#754629;border-color:#c38959;gap:4px}.plot canvas{width:45px}.choice{text-align:left}.choice:hover{background:#435b38}#content .feedback{min-height:24px;color:var(--gold)}.portrait{display:flex;gap:12px;align-items:center}.portrait canvas{width:56px;background:#435436;border:1px solid #65734c}.mini-score{color:var(--gold);font-weight:700}.selectrow{display:flex;flex-wrap:wrap;gap:8px}.selectrow button[aria-pressed=true]{background:#bad57e;color:#203120}.words{padding-left:19px}.words li{margin:6px 0}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:3;max-width:90%;width:max-content;background:#f3d68f;color:#30261a;font-weight:700;box-shadow:0 3px #392b20;padding:7px 12px;pointer-events:none}#toast:empty{display:none}
+@media(max-width:760px){.wrap{width:calc(100% - 28px)}.layout{grid-template-columns:1fr}.top-inner{gap:6px;flex-wrap:wrap;padding:9px 0;min-height:56px}.brand{font-size:27px}.brand canvas{width:27px}.counter,.language select{font-size:11px;min-height:34px;padding:3px 6px}.counter canvas{width:16px}main{padding-top:19px}.marker{min-height:44px;padding-inline:5px}.shortcuts{grid-template-columns:1fr 1fr}.note{margin-top:8px}.map-footer{margin-top:8px}}
+@media(max-width:355px){.marker{font-size:10px}.brand{font-size:23px}.language select{max-width:92px}.counter{gap:2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.study-actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.study-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0}
+.study-pager span{color:var(--muted);white-space:nowrap}
+#content .lesson-source{font-size:11px;margin:0}
 
-  body {
-    margin: 0;
-    background: #fff4d9;
-    color: #273724;
-    font-family: system-ui, sans-serif;
-  }
-
-  .farm {
-    max-width: 480px;
-    margin: 24px auto;
-    padding: 0 16px;
-  }
-
-  .field {
-    display: grid;
-    place-items: center;
-    min-height: 250px;
-    background: repeating-linear-gradient(
-      0deg, #b7d881 0 20px, #a6cc73 20px 40px
-    );
-    border: 4px solid #527a3f;
-    box-shadow: 4px 4px 0 #34542c;
-  }
-
-  #o-dat {
-    width: 144px;
-    min-height: 80px;
-    border: 4px solid #60371f;
-    background: #8e522f;
-    color: white;
-    box-shadow: 4px 4px 0 #60371f;
-    font: inherit;
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-  #o-dat:active {
-    transform: translate(2px, 2px);
-    box-shadow: 2px 2px 0 #60371f;
-  }
 </style>
-  <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nông trại học từ</title>
+
+
+
 </head>
 <body>
-  <main class="farm">
-  <h1>Nông trại học từ</h1>
-  <p>Chạm vào ô đất để gieo hạt.</p>
-
-  <section class="field" aria-label="Khu trồng cây">
-    <button id="o-dat">🟫 Đất trống</button>
-  </section>
+<header class="top"><div class="wrap top-inner">
+<a class="brand" href="./"><canvas width="20" height="20" data-icon="sprout" aria-hidden="true"></canvas><span>Làng Mầm</span></a>
+<div class="counters" id="counters" aria-label="Tài nguyên"></div>
+<label class="language"><span class="sr">Ngôn ngữ học</span><select id="language"><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option></select></label>
+</div></header>
+<main class="wrap">
+<div class="titleline"><div><p class="eyebrow" id="chapter"></p><h1>Bản đồ làng</h1></div><span class="season">✦ MÙA THU</span></div>
+<div class="layout">
+<section aria-label="Bản đồ tương tác">
+<div class="map">
+<canvas id="map" width="320" height="224" aria-hidden="true"></canvas>
+<button class="marker home" data-place="home">Nhà bà</button>
+<button class="marker farm" data-place="farm">Nông trại</button>
+<button class="marker market" data-place="market">Chợ làng</button>
+<button class="marker warehouse" data-place="warehouse">Kho hàng</button>
+<button class="marker square" data-place="square">Quảng trường</button>
+</div>
+<div class="map-footer"><span>Chạm vào địa điểm để ghé thăm</span><span>◆ &nbsp; Làng Mầm</span></div>
+</section>
+<aside>
+<section class="quest"><p class="eyebrow">NHIỆM VỤ CHÍNH</p><div id="quest"></div></section>
+<section class="note"><canvas width="20" height="20" data-icon="grandma" aria-hidden="true"></canvas><div><strong>Bà Mận</strong><p>“Hội chợ sắp mở rồi. Mình sửa lại quầy hàng của nhà nhé?”</p></div></section>
+</aside>
+</div>
+<nav class="shortcuts" aria-label="Lối tắt">
+<button data-place="farm"><canvas width="20" height="20" data-icon="sprout" aria-hidden="true"></canvas><span>Vườn của bạn</span></button>
+<button data-place="market"><canvas width="20" height="20" data-icon="coin" aria-hidden="true"></canvas><span>Mua bán</span></button>
+<button data-place="warehouse"><canvas width="20" height="20" data-icon="crate" aria-hidden="true"></canvas><span>Mini game</span></button>
+<button data-place="study"><canvas width="20" height="20" data-icon="book" aria-hidden="true"></canvas><span>Sổ học từ</span></button>
+</nav>
+<footer><span>Tiến độ lưu trên trình duyệt này.</span></footer>
 </main>
+<dialog id="dialog"><div class="dialog-head"><button class="small" id="back" type="button">← Quay lại</button><button class="small" id="close" type="button" aria-label="Đóng">✕</button></div><div id="content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Pixel art drawn at native resolution. CSS enlarges the canvas without smoothing. */
+function pixelPainter(canvas) {
+  const ctx = canvas.getContext('2d');
+  return {
+    ctx,
+    box(x,y,w,h,color) { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); },
+    poly(points,color) {
+      // Draw the polygon then quantize its silhouette to whole pixels.
+      const buffer = document.createElement('canvas');
+      buffer.width=canvas.width; buffer.height=canvas.height;
+      const brush=buffer.getContext('2d');
+      brush.fillStyle=color;
+      brush.beginPath();
+      points.forEach(([x,y],i)=>i?brush.lineTo(x,y):brush.moveTo(x,y));
+      brush.closePath(); brush.fill();
+      const pixels=brush.getImageData(0,0,buffer.width,buffer.height);
+      for(let i=3;i<pixels.data.length;i+=4) pixels.data[i]=pixels.data[i]>127?255:0;
+      brush.putImageData(pixels,0,0); ctx.drawImage(buffer,0,0);
+    }
+  };
+}
+function drawIcon(canvas,type) {
+  const {ctx,box:r}=pixelPainter(canvas);
+  ctx.clearRect(0,0,20,20);
+  if(type==='coin'){
+    r(6,2,8,16,'#9f592e');r(3,5,14,10,'#9f592e');r(5,4,10,11,'#ffc963');r(7,3,6,13,'#ffc963');r(7,6,6,8,'#efa144');r(9,6,2,7,'#ffe9a3');
+  } else if(type==='sprout'||type==='carrot'||type==='seed'||type==='soil'){
+    if(type==='carrot'){
+      r(9,2,2,7,'#718f3f');r(11,4,4,3,'#a3bd55');r(6,7,8,4,'#ff9a46');r(7,11,6,3,'#e97737');r(8,14,4,3,'#e97737');r(9,17,2,2,'#d46236');r(6,9,3,1,'#ffcc78');r(10,12,3,1,'#ad4c2b');
+    }else{
+      r(3,12,14,4,'#a26940');r(5,16,10,2,'#6c452e');r(6,13,3,1,'#dc925a');r(11,15,4,1,'#724d34');
+      if(type==='seed'){r(7,7,6,5,'#75442f');r(8,7,4,2,'#f0b979');}
+      if(type==='sprout'){r(9,5,2,8,'#5f8d41');r(5,5,4,3,'#acd667');r(4,4,3,2,'#acd667');r(11,4,4,3,'#95c258');r(14,3,2,2,'#95c258');}
+    }
+  } else if(type==='crate'||type==='book'){
+    r(3,3,14,14,'#553629');r(4,4,12,12,type==='book'?'#7a9c57':'#bc8150');
+    r(6,6,8,2,type==='book'?'#d4d99a':'#73492f');r(6,11,8,2,type==='book'?'#d4d99a':'#73492f');r(4,15,12,1,'#e8bd80');
+  } else {
+    const clothes=type==='grandma'?'#976e9d':type==='seller'?'#517f62':'#536b9c';
+    r(6,2,8,3,type==='grandma'?'#ded3c1':'#8f5439');r(4,4,12,6,type==='grandma'?'#ded3c1':'#aa744d');
+    r(6,6,8,7,'#edb68f');r(7,8,1,2,'#452c25');r(12,8,1,2,'#452c25');r(9,11,2,1,'#a35b50');
+    r(5,13,10,5,clothes);r(7,18,2,2,'#49342c');r(11,18,2,2,'#49342c');
+  }
+}
+function paintVillage() {
+  const {box:r,poly}=pixelPainter(document.getElementById('map'));
+  let seed=12417;
+  function pick(n){seed=(seed*1664525+1013904223)>>>0;return seed%n;}
+  r(0,0,320,224,'#89aa55');
+  const grass=['#84a652','#8bac56','#90ae58','#95b25f','#80a24d'];
+  for(let y=0;y<224;y+=8)for(let x=0;x<320;x+=8)r(x,y,8,8,grass[pick(5)]);
+  for(let i=0;i<380;i++){
+    const x=pick(319),y=pick(223);
+    r(x,y,2+pick(3),1,['#79a04a','#a5bf66','#a7ba63','#75984a'][pick(4)]);
+  }
+  const river=[[264,0],[287,0],[278,25],[285,44],[303,55],[321,58],[321,86],[300,82],[276,70],[256,51],[249,30]];
+  poly(river.map(([x,y])=>[x-4,y+3]),'#536c49');poly(river,'#548985');
+  poly([[270,0],[284,0],[275,26],[280,46],[301,62],[320,66],[320,81],[301,77],[278,65],[259,48],[253,31]],'#77aaa0');
+  for(const [x,y] of [[266,15],[261,34],[272,47],[284,58],[307,68],[292,67],[310,77],[273,8]]){r(x,y,7,1,'#b1d1ac');r(x+2,y+2,3,1,'#8dc2b1');}
+  const paths=[
+    [[138,224],[138,170],[140,142],[128,113],[76,105],[62,98],[60,84],[74,84],[80,93],[139,101],[154,128],[175,119],[196,99],[216,91],[227,93],[230,105],[206,110],[181,134],[169,154],[188,162],[241,159],[250,145],[263,147],[264,165],[250,175],[188,177],[156,169],[156,224]],
+    [[140,156],[116,160],[100,176],[79,185],[74,172],[96,162],[109,148],[139,143]]
+  ];
+  for(const path of paths){poly(path.map(([x,y])=>[x,y+3]),'#748847');poly(path,'#c4aa6c');}
+  for(let i=0;i<84;i++){
+    const x=70+pick(190),y=94+pick(124);
+    const ctx=document.getElementById('map').getContext('2d');
+    if(ctx.getImageData(x,y,1,1).data[0]===196)r(x,y,2+pick(4),1,pick(2)?'#d5bb7a':'#ae925b');
+  }
+  function tree(x,y,tone){
+    r(x-11,y+23,25,5,'#77924b');r(x-3,y+13,6,12,'#765235');r(x-2,y+16,2,8,'#ae7948');
+    const [shadow,mid,light]=tone?['#626a3d','#af8741','#d2a14b']:['#3d633e','#648347','#87a752'];
+    poly([[x-7,y],[x+5,y],[x+12,y+4],[x+14,y+12],[x+10,y+20],[x-10,y+20],[x-15,y+14],[x-13,y+6]],shadow);
+    poly([[x-7,y],[x+5,y],[x+11,y+4],[x+11,y+13],[x+7,y+16],[x-9,y+16],[x-13,y+11],[x-11,y+5]],mid);
+    r(x-6,y+3,10,3,light);r(x-9,y+6,10,4,light);r(x+3,y+7,4,2,light);
+    r(x-8,y+12,3,2,shadow);r(x+4,y+13,5,2,shadow);
+  }
+  [[14,7,0],[39,0,0],[91,-4,1],[116,9,0],[144,-5,0],[177,0,1],[203,7,1],[232,0,0],[301,9,0],[311,31,1],[16,42,1],[31,70,0],[11,89,0],[119,52,1],[178,60,0],[300,94,1],[311,117,0],[292,129,0],[21,130,0],[16,166,1],[28,200,0],[57,198,0],[104,199,1],[185,190,1],[211,193,0],[284,190,1],[307,174,0],[313,201,0]].forEach(treeArgs=>tree(...treeArgs));
+  function house(x,y,w,palette){
+    const [roof,shade,highlight]=palette;
+    r(x-3,y+47,w+9,7,'#70864a');r(x,y+20,w,29,'#6a4a33');r(x+2,y+22,w-4,25,'#ead298');r(x+3,y+44,w-6,3,'#bc9c64');
+    r(x+w-13,y+3,6,12,'#815638');r(x+w-14,y+3,8,3,'#ac7650');
+    poly([[x-6,y+24],[x+w/2,y],[x+w+6,y+24]],shade);
+    poly([[x-3,y+21],[x+w/2,y+2],[x+w+3,y+21]],roof);
+    for(let i=0;i<3;i++){const margin=13-i*5;r(x+margin,y+10+i*4,w-2*margin,1,highlight);}
+    r(x-5,y+23,w+10,3,shade);r(x+w/2-5,y+32,10,15,'#754b36');r(x+w/2-3,y+34,6,13,'#a86d48');r(x+w/2+1,y+41,1,2,'#f4d58d');
+    for(const xx of [x+5,x+w-13]){r(xx,y+29,8,8,'#80553b');r(xx+1,y+30,6,6,'#8eb1aa');r(xx+3,y+30,1,6,'#ead298');r(xx,y+37,8,2,'#a67047');}
+    r(x+w/2-8,y+49,16,2,'#baac79');
+  }
+  house(48,47,46,['#b96a49','#794735','#d98959']);
+  house(230,118,45,['#769194','#4b6260','#9db0a4']);
+  // Market awning and produce crates.
+  r(204,81,49,10,'#688244');r(209,56,38,27,'#805635');r(212,58,32,24,'#b47e4b');r(206,49,43,12,'#e2af5b');
+  for(let i=0;i<7;i++){r(207+i*6,50,5,14,i%2?'#ffe3a0':'#b96348');}
+  r(210,75,36,5,'#d69856');r(215,70,7,4,'#89a34d');r(225,69,6,5,'#d97747');r(235,71,6,3,'#edbb60');
+  // Fence, garden rows and a small well at the square.
+  r(58,133,54,2,'#d3b276');r(58,138,54,2,'#aa8250');
+  for(let i=0;i<7;i++){r(57+i*9,130,3,13,'#8d653d');r(57+i*9,131,2,9,'#d7b780');}
+  for(let row=0;row<2;row++)for(let col=0;col<3;col++){
+    const x=60+col*15,y=146+row*12;r(x,y,13,10,'#765236');r(x+1,y+1,11,7,'#a57749');r(x+2,y+3,8,1,'#d29a60');r(x+4,y+3,3,2,'#547c40');r(x+5,y+1,2,3,'#a4bf58');
+  }
+  r(145,114,19,14,'#7c7e62');r(146,114,17,9,'#b9b38d');r(149,116,11,4,'#588f87');r(148,121,2,6,'#d4c79d');r(156,123,2,4,'#d4c79d');r(147,106,2,11,'#755439');r(161,106,2,11,'#755439');r(144,104,22,4,'#aa6942');
+  for(const [x,y] of [[39,109],[46,115],[104,78],[177,99],[194,70],[270,87],[199,154],[113,182],[37,157],[57,21],[224,183],[278,177]]){
+    r(x,y+2,1,3,'#5d8548');r(x-1,y,3,2,'#f5d780');r(x,y+1,1,1,'#c67c57');
+  }
+  for(const [x,y,type] of [[99,94,'grandma'],[197,89,'seller'],[170,168,'player']]){
+    const sprite=document.createElement('canvas');sprite.width=20;sprite.height=20;drawIcon(sprite,type);
+    document.getElementById('map').getContext('2d').drawImage(sprite,x,y);
+  }
+}
+function paintIcons(root=document) {
+  root.querySelectorAll('canvas[data-icon]').forEach(canvas=>drawIcon(canvas,canvas.dataset.icon));
+}
+paintVillage();
+paintIcons();
 
-  <script>
-    const oDat = document.querySelector("#o-dat");
+</script>
+<script>
+/* Each card contains [English, Korean, Vietnamese]. */
+const lessons = {
+  'Từ vựng thông thường': [
+    ['Harvest','수확','Vụ thu hoạch'],
+    ['Villager','마을 주민','Dân làng'],
+    ['Cultivate','재배하다','Canh tác'],
+    ['Agriculture','농업','Nông nghiệp'],
+    ['Canal','운하','Kênh đào'],
+    ['Cattle','소','Gia súc họ bò'],
+    ['Fragile','깨지기 쉬운','Dễ vỡ'],
+    ['Spill','쏟다','Làm đổ'],
+    ['Appetite','식욕','Cảm giác thèm ăn'],
+    ['Stall','노점','Quầy hàng'],
+    ['Flavor','풍미','Hương vị'],
+    ['Organic','유기농','Hữu cơ'],
+    ['Herb','허브','Rau thơm'],
+    ['Spice','향신료','Gia vị'],
+    ['Wheat','밀','Lúa mì'],
+    ['Handful','한 줌','Một nắm'],
+    ['Chop','잘게 썰다','Cắt nhỏ'],
+    ['Stir','젓다','Khuấy'],
+    ['Soak','담가 두다','Ngâm'],
+    ['Grind','갈다','Xay, nghiền']
+  ],
+  'Giao tiếp': [
+    ['How much is this?','이거 얼마예요?','Cái này bao nhiêu tiền?'],
+    ['I’d like two, please.','두 개 주세요.','Cho tôi hai cái nhé.'],
+    ['Can I pay by card?','카드로 결제할 수 있어요?','Tôi có thể trả bằng thẻ không?'],
+    ['See you tomorrow!','내일 봐요!','Hẹn gặp ngày mai!'],
+    ['How’s it going?','잘 지내세요?','Dạo này bạn thế nào?'],
+    ['I’m doing well.','잘 지내요.','Tôi vẫn khỏe.'],
+    ['Can you do me a favor?','부탁 하나 해도 될까요?','Tôi nhờ bạn một việc được không?'],
+    ['Of course!','물론이죠!','Tất nhiên rồi!'],
+    ['What time are you free?','몇 시에 시간 괜찮으세요?','Mấy giờ bạn rảnh?'],
+    ['I’m almost there.','거의 다 왔어요.','Tôi sắp tới rồi.'],
+    ['I’ll be right back.','금방 돌아올게요.','Tôi sẽ quay lại ngay.'],
+    ['Anything else?','더 필요한 거 있으세요?','Bạn cần thêm gì không?'],
+    ['Sorry, it’s out of stock.','죄송하지만 품절이에요.','Xin lỗi, món đó hết hàng rồi.'],
+    ['Would you like a glass of water?','물 한 잔 드릴까요?','Bạn muốn uống một ly nước không?'],
+    ['Excuse me, what did you say?','죄송하지만 뭐라고 하셨어요?','Xin lỗi, bạn vừa nói gì ạ?'],
+    ['I’m lost.','길을 잃었어요.','Tôi bị lạc đường rồi.'],
+    ['It’s over there.','저쪽에 있어요.','Ở đằng kia.'],
+    ['What do you think?','어떻게 생각하세요?','Bạn nghĩ sao?'],
+    ['Good idea!','좋은 생각이에요!','Ý hay đấy!'],
+    ['Take care.','잘 지내세요.','Giữ gìn sức khỏe nhé.']
+  ],
+  'Marketing': [
+    ['Target audience','목표 고객층','Đối tượng mục tiêu'],
+    ['Brand awareness','브랜드 인지도','Mức độ nhận biết thương hiệu'],
+    ['Advertising campaign','광고 캠페인','Chiến dịch quảng cáo'],
+    ['Conversion rate','전환율','Tỷ lệ chuyển đổi'],
+    ['Market research','시장 조사','Nghiên cứu thị trường'],
+    ['Customer segment','고객 세그먼트','Phân khúc khách hàng'],
+    ['Brand positioning','브랜드 포지셔닝','Định vị thương hiệu'],
+    ['Value proposition','가치 제안','Tuyên bố giá trị dành cho khách hàng'],
+    ['Product launch','제품 출시','Ra mắt sản phẩm'],
+    ['Sales promotion','판매 촉진','Xúc tiến bán hàng'],
+    ['Discount','할인','Giảm giá'],
+    ['Advertising budget','광고 예산','Ngân sách quảng cáo'],
+    ['Social media','소셜 미디어','Mạng xã hội'],
+    ['Landing page','랜딩 페이지','Trang đích'],
+    ['Call to action','행동 유도 문구','Lời kêu gọi hành động'],
+    ['Reach','도달 수','Số người tiếp cận'],
+    ['Impressions','노출 수','Số lượt hiển thị'],
+    ['Click-through rate','클릭률','Tỷ lệ nhấp'],
+    ['Customer retention','고객 유지','Giữ chân khách hàng'],
+    ['A/B testing','A/B 테스트','Thử nghiệm A/B']
+  ],
+  'Kế toán – Kiểm toán': [
+    ['Sales revenue','매출액','Doanh thu bán hàng'],
+    ['Invoice','송장','Hóa đơn'],
+    ['Accounts receivable','매출채권','Khoản phải thu khách hàng'],
+    ['Audit evidence','감사 증거','Bằng chứng kiểm toán'],
+    ['Expense','비용','Chi phí'],
+    ['Assets','자산','Tài sản'],
+    ['Liabilities','부채','Nợ phải trả'],
+    ['Owner’s equity','자본','Vốn chủ sở hữu'],
+    ['Gross profit','매출총이익','Lợi nhuận gộp'],
+    ['Inventory','재고자산','Hàng tồn kho'],
+    ['Accounts payable','매입채무','Khoản phải trả người bán'],
+    ['Cash flow','현금흐름','Dòng tiền'],
+    ['Financial statements','재무제표','Báo cáo tài chính'],
+    ['Income statement','손익계산서','Báo cáo kết quả kinh doanh'],
+    ['Statement of cash flows','현금흐름표','Báo cáo lưu chuyển tiền tệ'],
+    ['General ledger','총계정원장','Sổ cái'],
+    ['Trial balance','시산표','Bảng cân đối thử'],
+    ['Depreciation','감가상각','Khấu hao'],
+    ['Bank reconciliation','은행계정 조정','Đối chiếu số liệu ngân hàng'],
+    ['Internal control','내부통제','Kiểm soát nội bộ'],
+    ['Internal audit','내부감사','Kiểm toán nội bộ'],
+    ['Audit trail','감사 추적 기록','Dấu vết kiểm toán'],
+    ['Audit risk','감사위험','Rủi ro kiểm toán'],
+    ['Audit report','감사보고서','Báo cáo kiểm toán']
+  ]
+};
+const lessonSources = {
+  'Từ vựng thông thường':'Chọn lọc từ PDF «2000 từ vựng tiếng Anh B2», các chủ đề tai nạn, làng quê và nấu ăn.',
+  'Giao tiếp':'Chọn lọc và biên tập từ PDF «600 Câu Giao Tiếp Tiếng Anh Thông Dụng» và các câu có sẵn trong game.',
+  'Marketing':'Bộ thuật ngữ bổ sung cho game.',
+  'Kế toán – Kiểm toán':'Chọn lọc từ PDF «Từ vựng tiếng Anh KTT1 cho Tài chính và Kế toán».'
+};
 
-    oDat.addEventListener("click", () => {
-      oDat.textContent = "🌰 Đã gieo hạt";
+/* Each scenario contains a Vietnamese prompt and indices into the topic's card list.
+   The first index is correct. In the game, the choices are shuffled. */
+const scenarios = {
+  'Giao tiếp': [
+    ['Chị Nhi bày cà rốt ra sạp. Bạn muốn hỏi giá một củ.',0,7,9,17],
+    ['Bạn mua hai củ cà rốt. Bạn nói gì với chị Nhi?',1,2,11,15],
+    ['Bạn đã gọi món và muốn hỏi có thể thanh toán bằng thẻ không.',2,8,14,16],
+    ['Chị Nhi nhắn hỏi bạn đã đến chợ chưa. Bạn đang gần tới nơi.',9,3,11,15],
+    ['Bạn đang chỉ đường cho một khách. Quầy họ tìm nằm ở đằng kia.',16,0,10,14],
+    ['Anh Tín vừa nói gì đó nhưng bạn nghe chưa rõ. Hỏi lại một cách lịch sự.',14,6,8,18],
+    ['Chị Nhi hỏi bạn có thể giúp bưng giỏ không. Bạn vui vẻ đồng ý.',7,2,12,17],
+    ['Quầy vừa bán hết cà rốt, nhưng khách vẫn hỏi mua. Bạn trả lời thế nào?',12,1,9,13]
+  ],
+  'Marketing': [
+    ['Chị Nhi muốn xác định nhóm người mà tấm áp phích của quầy nên nói tới. Chọn thuật ngữ phù hợp.',0,1,11,18],
+    ['Nút đặt hàng trên trang của quầy nhận được 12 lượt nhấp sau 200 lượt hiển thị. Tỷ lệ 12 ÷ 200 gọi là gì?',17,3,15,16],
+    ['Chị Nhi thử hai phiên bản tiêu đề để xem bản nào giúp nhiều khách đặt hàng hơn. Đây là phương pháp gì?',19,4,6,2],
+    ['Tấm áp phích có dòng “Đặt giỏ rau ngay!”. Thuật ngữ nào chỉ dòng chữ này?',14,13,9,10],
+    ['Trang của quầy có 100 người truy cập và 8 người đặt hàng. Chỉ số 8 ÷ 100 gọi là gì?',3,17,15,16]
+  ],
+  'Kế toán – Kiểm toán': [
+    ['Một nhà hàng đã nhận rau của quầy nhưng sẽ trả tiền vào cuối tháng. Quầy theo dõi số tiền khách còn nợ bằng mục nào?',2,10,9,11],
+    ['Anh Tín so sánh sổ tiền gửi với sao kê để tìm các khoản chênh lệch. Đây là việc gì?',18,17,20,23],
+    ['Kiểm toán viên dùng hóa đơn và phiếu giao hàng để kiểm tra doanh thu đã ghi nhận. Các chứng từ đó đóng vai trò gì?',3,19,21,22],
+    ['Doanh thu bán hàng của quầy là 70 xu, giá vốn là 40 xu. Khoản 30 xu chênh lệch gọi là gì?',8,0,4,11],
+    ['Quầy yêu cầu một người nhận tiền và người khác kiểm lại sổ bán hàng. Việc phân công này là một phần của gì?',19,20,21,23]
+  ]
+};
+
+</script>
+<script>
+const produce=[
+  ['Carrot','당근','Cà rốt'],['Apple','사과','Táo'],['Cabbage','양배추','Bắp cải'],['Potato','감자','Khoai tây']
+];
+const saveKey='lang-mam-v1';
+let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',xp:0};
+try {const saved=JSON.parse(localStorage.getItem(saveKey));if(saved) state={...state,...saved};} catch {}
+const find=id=>document.getElementById(id);
+const dialog=find('dialog');
+const content=find('content');
+let view='', previous='', topic='Giao tiếp', cardPage=0, toastTimer, lastTrigger;
+const cardsPerPage=6;
+const questionsPerRound=5;
+const icon=type=>'<canvas width="20" height="20" data-icon="'+type+'" aria-hidden="true"></canvas>';
+const textOf=card=>card[state.language==='ko'?1:0];
+const shuffle=list=>list.map(value=>({value,order:Math.random()})).sort((a,b)=>a.order-b.order).map(item=>item.value);
+const action=(label,fn,className='action')=>{
+  const button=document.createElement('button');
+  button.type='button';button.className=className;button.textContent=label;button.onclick=fn;
+  return button;
+};
+function message(text) {
+  find('toast').textContent=text;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>find('toast').textContent='',2500);
+}
+function commit() {
+  try {localStorage.setItem(saveKey,JSON.stringify(state));} catch {}
+  renderHud();
+}
+function renderHud(){
+  find('chapter').textContent=state.festival?'HỘI CHỢ ĐÃ MỞ':'CHƯƠNG 1 · VỀ LÀNG';
+  find('counters').innerHTML=[
+    ['coin',state.coins,'xu'],['seed',state.seeds,'hạt'],['carrot',state.carrots,'cà rốt']
+  ].map(([type,value,label])=>'<span class="counter" aria-label="'+value+' '+label+'">'+icon(type)+value+'</span>').join('');
+  const next=state.harvested===0?'farm':state.sold===0?'market':!state.packed?'warehouse':'square';
+  const steps=[
+    [state.harvested>0,'Thu hoạch một củ cà rốt'],
+    [state.sold>0,'Bán cà rốt tại chợ'],
+    [state.packed,'Hoàn thành đơn ở kho']
+  ];
+  find('quest').innerHTML='<h2>'+(state.festival?'Quầy hàng đã mở!':'Mở lại quầy hàng')+'</h2><p>'+(state.festival?'Hội chợ đã bắt đầu. Ghé chợ và kho để tiếp tục chơi.':'Giúp bà Mận chuẩn bị cho hội chợ mùa thu.')+'</p><ul class="steps">'+steps.map(([done,label])=>'<li'+(done?' class="done"':'')+'><span aria-hidden="true">'+(done?'✓':'□')+'</span>'+label+'</li>').join('')+'</ul>';
+  find('quest').append(action(state.festival?'Ghé hội chợ →':'Tiếp tục →',()=>openView(next),'action wide'));
+  paintIcons(find('counters'));
+}
+function panel(title,description='',character=''){
+  content.innerHTML=(character?'<div class="portrait">'+icon(character)+'<div>':'')+
+    '<h2 tabindex="-1">'+title+'</h2>'+(description?'<p>'+description+'</p>':'')+(character?'</div></div>':'');
+  paintIcons(content);
+}
+function group(className) {
+  const element=document.createElement('div');element.className=className;content.append(element);
+  return element;
+}
+function openView(place) {
+  if(!dialog.open){lastTrigger=document.activeElement;dialog.showModal();}
+  view=place;previous='';find('back').hidden=true;
+  drawView();
+}
+function drawView(){
+  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView};
+  renderers[view]();
+  content.querySelector('h2').focus();
+}
+function backFromGame(){
+  if(previous){view=previous;previous='';find('back').hidden=true;drawView();}
+}
+function subPanel(title,description){
+  previous=view;find('back').hidden=false;
+  panel(title,description);content.querySelector('h2').focus();
+}
+function homeView(){
+  panel('Nhà bà Mận',state.festival?'“Quầy hàng sáng đèn rồi! Bà tự hào về cháu.”':'“Về đúng lúc rồi! Bà để sẵn hai gói hạt giống. Bán được mẻ cà rốt đầu tiên thì mình sẽ có thêm tiền chuẩn bị quầy.”','grandma');
+  content.append(action('Ra vườn →',()=>openView('farm')));
+}
+function farmView(){
+  panel('Vườn của bạn','Chạm ô đất để gieo hạt, tưới nước hoặc thu hoạch.');
+  const plots=group('plots');
+  const stages=[['soil','Gieo hạt'],['seed','Tưới cây'],['sprout','Chăm mầm'],['carrot','Thu hoạch']];
+  state.plots.forEach((stage,index)=>{
+    const [sprite,label]=stages[stage];
+    const button=action('',()=>tend(index),'plot');
+    button.innerHTML=icon(sprite)+'<span>'+label+'</span>';
+    button.setAttribute('aria-label','Ô '+(index+1)+': '+label);
+    plots.append(button);
+  });
+  paintIcons(plots);
+  content.append(action('Sang chợ',()=>openView('market'),'small'));
+}
+function tend(index){
+  const stage=state.plots[index];
+  if(stage===0){
+    if(!state.seeds){message('Hết hạt. Sang chợ để mua thêm.');return;}
+    state.seeds--;state.plots[index]=1;message('Đã gieo hạt!');
+  }else if(stage===1){
+    state.plots[index]=2;message('Đã tưới nước. Mầm vừa nhú!');
+  }else if(stage===2){
+    quiz('Chăm mầm cà rốt','Chọn nghĩa đúng: '+textOf(produce[0]),produce[0][2],produce.map(card=>card[2]),()=>{
+      state.plots[index]=3;state.xp+=5;commit();message('Cà rốt đã lớn! +5 XP');backFromGame();
     });
-  </script>
+    return;
+  }else{
+    state.plots[index]=0;state.carrots++;state.harvested++;message('Đã thu hoạch 1 cà rốt.');
+  }
+  commit();farmView();content.querySelectorAll('.plot')[index].focus();
+}
+function marketView(){
+  panel('Chợ làng','Chị Nhi · “Đem cà rốt mới hái qua đây, chị mua cho!”','seller');
+  const trade=group('trade');
+  const buy=action('Mua hạt · 3 xu',()=>{
+    if(state.coins<3)return;
+    state.coins-=3;state.seeds++;commit();marketView();content.querySelector('.trade button').focus();message('Đã mua 1 hạt giống.');
+  });
+  const sell=action('Bán cà rốt · 7 xu',()=>{
+    if(!state.carrots)return;
+    state.carrots--;state.sold++;state.coins+=7;commit();marketView();content.querySelectorAll('.trade button')[1].focus();message('Đã bán 1 cà rốt.');
+  });
+  buy.disabled=state.coins<3;sell.disabled=!state.carrots;trade.append(buy,sell);
+  content.append(action('Tập hỏi giá',()=>{
+    const cards=lessons['Giao tiếp'];
+    quiz('Hỏi giá ở chợ','Chọn câu để hỏi “Cái này bao nhiêu tiền?”',textOf(cards[0]),cards.map(textOf),()=>{
+      state.xp+=5;commit();message('+5 XP');backFromGame();
+    });
+  },'small'));
+  const activities=group('study-actions');
+  activities.append(
+    action('Hội thoại ở chợ',()=>practice('Giao tiếp',true),'small'),
+    action('Marketing cho quầy',()=>practice('Marketing',true),'small')
+  );
+}
+function warehouseView(){
+  panel('Kho hàng','Anh Tín · “Giúp anh soạn đơn hoặc kiểm phiếu trước khi giao nhé.”','player');
+  const menu=group('choices');
+  menu.append(action('Soạn đơn nông sản →',()=>startMini('pack')));
+  menu.append(action('Đối chiếu phiếu hàng →',()=>startMini('audit')));
+  menu.append(action('Tình huống kế toán – kiểm toán →',()=>practice('Kế toán – Kiểm toán',true),'small'));
+}
+function startMini(mode){
+  const order=shuffle(produce).slice(0,3);
+  let index=0;
+  function round(){
+    const card=order[index];
+    if(mode==='pack'){
+      quiz('Soạn đơn · '+(index+1)+'/3','Đơn đặt: '+textOf(card),card[2],produce.map(item=>item[2]),advance);
+    }else{
+      // The player compares a foreign-language invoice line with the physical stock.
+      const expected=index+2;
+      const found=index===1?expected+1:expected;
+      quiz('Đối chiếu · '+(index+1)+'/3',
+        'Phiếu: '+expected+' × '+textOf(card)+' ('+card[2]+'). Kho đếm được '+found+' sản phẩm. Số lượng có khớp không?',
+        expected===found?'Khớp số lượng':'Lệch số lượng',['Khớp số lượng','Lệch số lượng'],advance);
+    }
+  }
+  function advance(){
+    index++;
+    if(index<order.length){round();return;}
+    state.coins+=mode==='pack'?5:6;state.xp+=15;
+    if(mode==='pack')state.packed=true;else state.checked=true;
+    commit();
+    subPanel('Hoàn thành!','Đã nhận '+(mode==='pack'?5:6)+' xu và 15 XP.');
+    content.append(action('Về kho',backFromGame));
+    message('Đã ghi nhận kết quả.');
+  }
+  round();
+}
+function squareView(){
+  const ready=state.harvested>0&&state.sold>0&&state.packed;
+  if(state.festival){
+    panel('Hội chợ mùa thu','Bà Mận treo biển gỗ lên quầy mới. Chị Nhi mang hoa tới chúc mừng. Bạn đã hoàn thành chương 1!','grandma');
+    content.append(action('Ghé chợ →',()=>openView('market')));return;
+  }
+  panel('Quảng trường',ready?'Đơn hàng đã sẵn sàng. Bà Mận đang đợi bạn mở quầy!':'Hãy thu hoạch cà rốt, bán ở chợ và soạn một đơn ở kho để mở quầy.');
+  if(ready)content.append(action('Mở quầy hội chợ',()=>{
+    if(state.festival)return;
+    state.festival=true;state.coins+=12;commit();squareView();content.querySelector('h2').focus();message('Hoàn thành chương 1 · +12 xu');
+  }));
+}
+function quiz(title,prompt,answer,options,onContinue,explanation=''){
+  subPanel(title,prompt);
+  const choices=group('choices');
+  const feedback=group('feedback');feedback.setAttribute('role','status');
+  const advance=action('Tiếp tục →',()=>{
+    advance.disabled=true;
+    onContinue();
+  },'action wide');advance.hidden=true;
+  let solved=false;
+  for(const option of shuffle(options)){
+    choices.append(action(option,()=>{
+      if(solved)return;
+      if(option!==answer){feedback.textContent='Thử lại nhé.';return;}
+      solved=true;feedback.textContent=explanation?'✓ '+explanation:'✓ Chính xác!';
+      for(const button of choices.children){button.disabled=true;if(button.textContent===answer)button.style.opacity='1';}
+      advance.hidden=false;advance.focus();
+    },'choice'));
+  }
+  content.append(advance);
+}
+function practice(name, useScenarios=false){
+  const cards=lessons[name];
+  const pool=useScenarios?scenarios[name]:cards;
+  const order=shuffle(pool).slice(0,questionsPerRound);
+  let index=0;
+  function renderRound(){
+    const title=name+' · '+(index+1)+'/'+order.length;
+    if(useScenarios){
+      const [prompt,...cardIndices]=order[index];
+      const replies=cardIndices.map(cardIndex=>textOf(cards[cardIndex]));
+      quiz(title,prompt,replies[0],replies,advance,replies[0]+' — '+cards[cardIndices[0]][2]);
+      return;
+    }
+    const card=order[index];
+    const alternatives=shuffle(cards.filter(candidate=>candidate!==card)).slice(0,3);
+    quiz(title,'Chọn nghĩa đúng: '+textOf(card),card[2],[card,...alternatives].map(item=>item[2]),advance);
+  }
+  function advance(){
+    index++;
+    if(index<order.length){renderRound();return;}
+    const gained=5*order.length;
+    state.xp+=gained;commit();
+    subPanel('Hoàn thành lượt luyện','Bạn đã hoàn thành '+order.length+' câu và nhận '+gained+' XP.');
+    content.append(action('Quay về',backFromGame));
+  }
+  renderRound();
+}
+function studyView(){
+  const language=state.language==='ko'?'Tiếng Hàn':'Tiếng Anh';
+  panel('Sổ học từ',language+' · '+state.xp+' XP');
+  const tabs=group('selectrow');
+  for(const name of Object.keys(lessons)){
+    const button=action(name,()=>{
+      topic=name;cardPage=0;
+      studyView();
+      content.querySelector('[aria-pressed="true"]').focus();
+    },'small');
+    button.setAttribute('aria-pressed',String(name===topic));tabs.append(button);
+  }
+  const controls=group('study-actions');
+  controls.append(action('Luyện 5 câu',()=>practice(topic)));
+  if(scenarios[topic]){
+    controls.append(action(topic==='Giao tiếp'?'Luyện hội thoại':'Luyện tình huống',()=>practice(topic,true),'small'));
+  }
+  const cards=lessons[topic];
+  const offset=cardPage*cardsPerPage;
+  const pageCards=cards.slice(offset,offset+cardsPerPage);
+  const list=document.createElement('ul');list.className='words';
+  for(const card of pageCards){
+    const item=document.createElement('li');
+    const term=document.createElement('strong');
+    term.lang=state.language;term.textContent=textOf(card);
+    item.append(term,' — '+card[2]);list.append(item);
+  }
+  content.append(list);
+  const paging=group('study-pager');
+  const pagerLabel=document.createElement('span');
+  pagerLabel.textContent=(offset+1)+'–'+(offset+pageCards.length)+' / '+cards.length;
+  pagerLabel.setAttribute('aria-live','polite');
+  const previousPage=action('← Trước',()=>changeCardPage(-1),'small');
+  const nextPage=action('Sau →',()=>changeCardPage(1),'small');
+  previousPage.disabled=cardPage===0;
+  nextPage.disabled=offset+pageCards.length===cards.length;
+  paging.append(previousPage,pagerLabel,nextPage);
+  const source=document.createElement('p');
+  source.className='lesson-source';source.textContent=lessonSources[topic];
+  content.append(source);
+}
+function changeCardPage(direction){
+  cardPage+=direction;
+  studyView();
+  const [previousPage,nextPage]=content.querySelectorAll('.study-pager button');
+  const preferred=direction<0?previousPage:nextPage;
+  (preferred.disabled?(direction<0?nextPage:previousPage):preferred).focus();
+}
+document.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>openView(button.dataset.place));
+find('back').onclick=backFromGame;
+find('close').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>lastTrigger?.focus());
+find('language').value=state.language;
+find('language').addEventListener('change',event=>{state.language=event.target.value;commit();});
+renderHud();
+
+</script>
 </body>
 </html>
