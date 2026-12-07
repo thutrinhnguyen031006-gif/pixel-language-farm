@@ -357,13 +357,13 @@ requestAnimationFrame(updateWorld);
 function addLocationScene(place){
   const [x,y]=villagePlaces[place].scene;
   const canvas=document.createElement('canvas');
-  canvas.width=146;canvas.height=46;canvas.className='location-scene';
+  canvas.width=150;canvas.height=76;canvas.className='location-scene';
   canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');
   const map=find('map');
-  const left=Math.min(map.width-146,Math.max(0,x+worldOrigin.x-73));
-  const top=Math.min(map.height-46,Math.max(0,y+worldOrigin.y-23));
-  ctx.drawImage(map,left,top,146,46,0,0,146,46);
+  const left=Math.min(map.width-canvas.width,Math.max(0,x+worldOrigin.x-canvas.width/2));
+  const top=Math.min(map.height-canvas.height,Math.max(0,y+worldOrigin.y-46));
+  ctx.drawImage(map,left,top,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
   content.prepend(canvas);
 }
 function travelView(){

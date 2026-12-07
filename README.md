@@ -4,7 +4,7 @@ Game web pixel, giao diện tiếng Việt, học tiếng Anh và tiếng Hàn. 
 
 ## Chạy trên GitHub Pages
 
-GitHub Pages chạy sáu file `index.html`, `style.css`, `art.js`, `lessons.js`, `game.js`, `district.js`, `world.js` và `friends.js` từ thư mục gốc của nhánh `main`. Khi cập nhật game, có thể đưa thay đổi lên nhánh riêng và gộp vào `main` sau khi kiểm tra.
+GitHub Pages chạy game từ thư mục gốc của nhánh `main`. Giữ các file HTML, CSS, JavaScript và thư mục `assets` ở cùng phiên bản. Khi cập nhật game, đưa thay đổi lên nhánh riêng để kiểm tra trước khi gộp vào `main`.
 
 ## Chỉnh game
 
@@ -37,3 +37,7 @@ Tiến độ dùng localStorage của trang. Mỗi trình duyệt và mỗi đ�
 - Đổi bảng màu trong **Nhân vật → Bảng màu**. Chế độ ngày và đêm tiếp tục hoạt động với mỗi bảng màu.
 - Chọn **Bạn bè → Tạo link mời**. Bạn mở link và gửi lại mã phản hồi. Dán mã vào phòng đã tạo để ghép hai trình duyệt. Danh sách bạn được lưu trên thiết bị. Hai người nhìn thấy nhau khi ở cùng khu và học theo tiến độ riêng.
 - `friends.js` dùng WebRTC và STUN. Bản tĩnh chưa có dịch vụ chuyển tiếp TURN. Một số mạng có thể cần hai người dùng cùng Wi-Fi.
+
+## Đồ họa làng ven suối
+
+Bản đồ dùng sprite riêng cho bốn loại cây, bốn nhà học, nhà bà, kho, chợ và giếng. Nội thất có bàn đọc, bàn trà, bàn thiết kế, bàn kế toán, tủ sách và chậu hoa. Thảm cỏ, đường, dòng nước, luống trồng và ánh đèn được vẽ bằng Canvas để dùng với chế độ ngày–đêm và bảng màu. Xem cách sắp xếp sprite trong [assets/README.md](assets/README.md).

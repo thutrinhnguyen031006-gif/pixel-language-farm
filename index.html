@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta id="theme-color" name="theme-color" content="#F8F5EE">
-<title>Làng Mầm · Game nông trại pixel</title>
+<title>Làng Mầm · Làng ven suối</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=houses">
-<script src="art.js?v=houses" defer></script>
+<link rel="stylesheet" href="style.css?v=hamlet">
+<script src="scenery.js" defer></script>
+<script src="art.js?v=hamlet" defer></script>
 <script src="lessons.js" defer></script>
-<script src="district.js" defer></script>
+<script src="district.js?v=hamlet" defer></script>
 <script src="game.js?v=houses" defer></script>
-<script src="world.js?v=houses" defer></script>
+<script src="world.js?v=hamlet" defer></script>
 <script src="friends.js" defer></script>
 </head>
 <body>
@@ -56,10 +57,10 @@
 </nav>
 <div class="world-bottom">
 <div class="dpad" aria-label="Điều khiển di chuyển">
-<button type="button" data-move="up" aria-label="Đi lên">▲</button>
-<button type="button" data-move="left" aria-label="Sang trái">◀︎</button>
-<button type="button" data-move="down" aria-label="Đi xuống">▼</button>
-<button type="button" data-move="right" aria-label="Sang phải">▶︎</button>
+<button type="button" data-move="up" aria-label="Đi lên"><span aria-hidden="true"></span></button>
+<button type="button" data-move="left" aria-label="Sang trái"><span aria-hidden="true"></span></button>
+<button type="button" data-move="down" aria-label="Đi xuống"><span aria-hidden="true"></span></button>
+<button type="button" data-move="right" aria-label="Sang phải"><span aria-hidden="true"></span></button>
 </div>
 <div class="world-hint hud-panel"><span>Chạm đất để đi · WASD / phím mũi tên</span><a href="https://github.com/thutrinhnguyen031006-gif/pixel-language-farm">Mã nguồn</a></div>
 </div>

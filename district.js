@@ -52,10 +52,14 @@ const roomObstacles = [[62,43,263,81],[72,83,113,97],[143,83,181,97],[212,83,251
 
 function drawSchoolDistrict(r,poly,house,colors) {
   poly([[-64,-50],[252,-50],[252,-37],[151,-37],[146,-13],[154,12],[153,99],[141,101],[141,15],[132,-17],
-    [138,-37],[-63,-37]],colors.cream);
+    [138,-37],[-63,-37]],artMix(colors.cream,'#AA885D',.35));
+  for(let i=0;i<59;i++){
+    const x=-60+i*5;
+    r(x,-45+(i*7)%8,2+(i%2),1,i%3===0?'#B99E78':'#E7D4AA');
+  }
   for(const [id,building] of Object.entries(schoolHouses)) {
     const [x]=building.pin;
-    house(x-25,-107,50,[building.roof,'#65516D','#F6DFC9'],building.wall);
+    house(x-25,-107,50,[building.roof,'#65516D','#F6DFC9'],building.wall,id);
     r(x-27,-59,54,2,'#A8B698');
     r(x-26,-61,4,4,'#885E72');r(x-25,-63,2,4,colors.mint);
     r(x+23,-61,4,4,'#885E72');r(x+24,-63,2,4,colors.pink);
@@ -105,22 +109,22 @@ function drawStudyRoom(id,period,theme) {
   }
   poly([[162,152],[179,166],[162,180],[144,166]],'#f4e4cc');
   poly([[162,158],[172,166],[162,174],[151,166]],house.accent);
-  for(const x of [83,211]){
-    r(x,46,29,21,'#765977');r(x+2,48,25,17,dark?'#534a7d':colors.stream);
-    r(x+13,48,2,17,'#f4e4cc');r(x+2,55,25,2,'#f4e4cc');
-    r(x-2,66,33,2,'#9d7580');
-    if(dark){r(x+6,51,2,1,'#F8EAC6');r(x+21,58,1,1,'#F8EAC6');}
-  }
+  paintInteriorWall(r,house,colors,period);
   r(143,46,37,18,'#766080');r(145,48,33,14,house.accent);
   for(let i=0;i<4;i++)r(150+i*6,50+i%2*3,4,2,'#F8EAC6');
-  for(const [x,y] of studySpots){
-    r(x-19,y-18,38,15,'#745567');r(x-17,y-17,34,10,'#c38f7c');
-    r(x-17,y-8,34,3,'#a57672');r(x-17,y-4,3,4,'#745567');r(x+14,y-4,3,4,'#745567');
-    r(x-11,y-15,9,6,rug);r(x-9,y-14,5,2,'#fff6df');
-    r(x+3,y-15,9,6,'#f8eac6');r(x+7,y-15,1,6,'#ae8f83');
-    r(x-7,y+9,14,8,'#885e72');r(x-6,y+10,12,4,house.accent);
+  for(const x of [68,256])drawFurniture(ctx,'bookcase',x,82,27,42);
+  studySpots.forEach(([x,y],index)=>{
+    if(!drawFurniture(ctx,id,x,y,52,44))paintDeskDetails(r,id,x,y,rug,index);
+  });
+  for(const x of [64,255]){
+    r(x,47,3,10,'#694356');r(x-1,50,5,4,'#B47D70');
+    r(x,50,3,3,'#F1C18D');r(x+1,49,1,3,'#FDE5B0');
+  }
+  for(let x=96;x<230;x+=5){
+    r(x,133,2,2,'#E8D1AE');r(x,199,2,2,'#E8D1AE');
   }
   for(const [x,y] of [[74,117],[250,117],[74,201],[250,201]]){
+    if(drawFurniture(ctx,'potted',x,y+7,20,26))continue;
     r(x-3,y,7,8,'#bc7d7c');r(x-4,y-2,9,3,'#e4a78d');r(x,y-9,2,8,house.accent);
     r(x-5,y-6,6,3,'#79a987');r(x+1,y-9,5,3,'#a3c990');
   }
