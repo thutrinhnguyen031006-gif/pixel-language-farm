@@ -6,7 +6,8 @@ const villagePlaces={
   warehouse:{name:'Kho hàng',pin:[252,175],entry:[249,174],scene:[254,144]},
   square:{name:'Quảng trường',pin:[177,126],entry:[157,145],scene:[154,119]},
   garden:{name:'Vườn hoa',pin:[-31,83],entry:[-32,88],scene:[-32,54]},
-  dock:{name:'Bến suối',pin:[331,151],entry:[326,150],scene:[326,123]}
+  dock:{name:'Bến suối',pin:[331,151],entry:[326,150],scene:[326,123]},
+  ...schoolHouses
 };
 const avatarStyles={
   mam:{name:'Mầm',hair:'#795367',shine:'#ad7894',skin:'#f0bc94',shirt:'#81b59c',detail:'#F8EAC6',pants:'#54517b',hat:'#e4af77'},
@@ -19,6 +20,7 @@ const avatarStyles={
 };
 const playerAvatarIds=['mam','mi','binh','an'];
 if(!playerAvatarIds.includes(state.avatar))state.avatar='mam';
+const worldCanvas=find('map');
 const viewport=find('world-viewport');
 const plane=find('world-plane');
 const actorLayer=find('actors');
@@ -61,8 +63,11 @@ function personSprite(canvas, look, direction='down', frame=0){
     r(6,8+bob,8,5,look.hair);r(7,12+bob,5,1,look.shine);
   }else{
     r(6+x,8+bob,8,4,look.skin);r(7+x,12+bob,6,2,look.skin);
-    if(side){r(direction==='left'?6:13,9+bob,1,2,avatarStroke);}
-    else{r(7,9+bob,1,2,avatarStroke);r(12,9+bob,1,2,avatarStroke);}
+    // Both eyes appear in the front and three-quarter walk frames.
+    const farEye=side?(direction==='left'?10:8):7;
+    const nearEye=side?(direction==='left'?6:13):12;
+    r(farEye,9+bob,1,2,avatarStroke);r(nearEye,9+bob,1,2,avatarStroke);
+    r(farEye,9+bob,1,1,'#694C63');r(nearEye,9+bob,1,1,'#694C63');
     r(9+x,12+bob,2,1,'#b46b78');
   }
   if(look.hat){
@@ -100,8 +105,9 @@ function addActor(name,cat=false){
   if(label){label.className='actor-name';label.textContent=name;actorLayer.append(label);}
   return {sprite,label,left:null,top:null};
 }
+function sceneOffsetY(){return worldOrigin.y-(roomId?roomLift:0);}
 function setActorPosition(actor,x,y){
-  const left=Math.round(x+worldOrigin.x),top=Math.round(y+worldOrigin.y);
+  const left=Math.round(x+worldOrigin.x),top=Math.round(y+sceneOffsetY());
   if(actor.left===left&&actor.top===top)return;
   actor.left=left;actor.top=top;
   actor.sprite.style.left=left+'px';actor.sprite.style.top=top+'px';
@@ -115,19 +121,27 @@ const residents=[
   {id:'vendor',at:[201,107],direction:'right'},
   {id:'keeper',at:[271,174],direction:'left'}
 ];
+const residentActors=[];
 for(const resident of residents){
   const look=avatarStyles[resident.id];
   const drawing=addActor(look.name);
   personSprite(drawing.sprite,look,resident.direction);
   setActorPosition(drawing,...resident.at);
+  residentActors.push(drawing);
 }
 const petActor=addActor(null,true);
 const playerActor=addActor(avatarStyles[state.avatar].name);
 playerActor.label.classList.add('hero-name');
-for(const marker of plane.querySelectorAll('.marker')){
+for(const [id,house] of Object.entries(schoolHouses)){
+  const button=action(house.name,()=>visitPlace(id),'marker school-marker');
+  button.dataset.place=id;
+  button.style.setProperty('--house-swatch',house.roof);
+  find('house-markers').append(button);
+}
+const villageMarkers=[...plane.querySelectorAll('.marker')];
+for(const marker of villageMarkers){
   const [x,y]=villagePlaces[marker.dataset.place].pin;
-  marker.style.setProperty('--marker-x',(x+worldOrigin.x)+'px');
-  marker.style.setProperty('--marker-y',(y+worldOrigin.y)+'px');
+  positionMarker(marker,x,y);
 }
 function directionOf(dx,dy){
   return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
@@ -147,10 +161,11 @@ function drawActors(){
 function cameraFrame(){
   const {clientWidth:w,clientHeight:h}=viewport;
   if(!w||!h)return;
-  const scale=Math.max(w/448,h/320,Math.min(w/340,h/236));
+  const width=worldCanvas.width,height=worldCanvas.height;
+  const scale=Math.max(w/width,h/height,roomId?Math.min(w/246,h/218):Math.min(w/340,h/236));
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  const x=clamp(w/2-(player.x+worldOrigin.x)*scale,w-448*scale,0);
-  const y=clamp(h/2-(player.y+worldOrigin.y)*scale,h-320*scale,0);
+  const x=clamp(w/2-(player.x+worldOrigin.x)*scale,w-width*scale,0);
+  const y=clamp(h/2-(player.y+sceneOffsetY())*scale,h-height*scale,0);
   if(x===camera.x&&y===camera.y&&scale===camera.zoom)return;
   camera={x:Math.round(x),y:Math.round(y),zoom:scale};
   viewport.parentElement.style.setProperty('--world-zoom',scale);
@@ -159,13 +174,15 @@ function cameraFrame(){
 const walls=[
   [45,49,97,96],[200,43,255,86],[226,118,279,169],[143,102,165,129],
   [54,129,112,140],[64,144,102,170],[-58,34,-8,68],
-  [266,-48,305,0],[255,0,286,45],[269,42,309,70],[301,55,342,88],[340,70,384,107]
+  [282,-108,320,-48],[266,-48,305,0],[255,0,286,45],[269,42,309,70],[301,55,342,88],[340,70,384,107],
+  ...Object.values(schoolHouses).map(house=>[house.pin[0]-27,-105,house.pin[0]+27,-58])
 ];
 function walkable(x,y){
-  return x>=-60&&x<=380&&y>=-44&&y<=268&&
-    !walls.some(([left,top,right,bottom])=>x>left-2&&x<right+2&&y>top-2&&y<bottom+2);
+  const inside=roomId?x>=68&&x<=252&&y>=78&&y<=214:x>=-60&&x<=380&&y>=-108&&y<=292;
+  return inside&&
+    !(roomId?roomObstacles:walls).some(([left,top,right,bottom])=>x>left-2&&x<right+2&&y>top-2&&y<bottom+2);
 }
-const grid={left:-60,top:-44,step:4,cols:111,rows:79};
+const grid={left:-60,top:-108,step:4,cols:111,rows:101};
 function navPoint(id){
   return {x:grid.left+(id%grid.cols)*grid.step,y:grid.top+Math.floor(id/grid.cols)*grid.step};
 }
@@ -220,12 +237,13 @@ function goTo(x,y,place=null){
   path=route;travelTarget=place;
   const target=route.at(-1);
   destination.style.left=(target.x+worldOrigin.x)+'px';
-  destination.style.top=(target.y+worldOrigin.y)+'px';
+  destination.style.top=(target.y+sceneOffsetY())+'px';
   destination.hidden=false;
 }
 function visitPlace(place){
   stopRoute();
-  openView(place);
+  if(schoolHouses[place])enterStudyHouse(place);
+  else openView(place);
 }
 function finishRoute(){
   const reached=travelTarget;
@@ -287,6 +305,7 @@ function updateWorld(now){
   player.frame=playerMoving?Math.floor(elapsedWalk*11)%4:0;
   drawActors();
   cameraFrame();
+  if(typeof syncFriendPosition==='function')syncFriendPosition(now);
   requestAnimationFrame(updateWorld);
 }
 function clearDirections(){
@@ -329,7 +348,7 @@ viewport.addEventListener('click',event=>{
   if(event.target.closest('button'))return;
   const bounds=viewport.getBoundingClientRect();
   const x=(event.clientX-bounds.left-camera.x)/camera.zoom-worldOrigin.x;
-  const y=(event.clientY-bounds.top-camera.y)/camera.zoom-worldOrigin.y;
+  const y=(event.clientY-bounds.top-camera.y)/camera.zoom-sceneOffsetY();
   goTo(x,y);
 });
 dialog.addEventListener('close',clearDirections);
@@ -353,6 +372,7 @@ function travelView(){
   for(const [id,place] of Object.entries(villagePlaces)){
     links.append(action(place.name,()=>{
       dialog.close();
+      if(roomId)leaveStudyHouse();
       goTo(...place.entry,id);
     },'small'));
   }
@@ -373,6 +393,20 @@ function avatarView(){
     personSprite(sprite,look);
     card.prepend(sprite);choices.append(card);
   }
+  const colors=group('palette-picker');
+  const label=document.createElement('label');
+  label.htmlFor='color-theme';
+  label.textContent='Bảng màu';
+  const select=document.createElement('select');
+  select.id='color-theme';select.className='period-select';
+  for(const [id,theme] of Object.entries(colorThemes))select.add(new Option(theme.name,id));
+  select.value=state.colorTheme;
+  select.onchange=()=>{
+    state.colorTheme=select.value;
+    document.documentElement.dataset.palette=state.colorTheme;
+    commit();renderLandscape();
+  };
+  colors.append(label,select);
 }
 function gardenView(){
   panel('Vườn hoa','Bà Mận thường đem hoa từ góc vườn này ra trang trí quầy hội chợ.');
@@ -384,3 +418,64 @@ function dockView(){
   panel('Bến suối','Một chỗ nghỉ bên dòng nước. Ghé kho nếu mày muốn giúp anh Tín kiểm đơn.');
   content.append(action('Ghé kho hàng',()=>openView('warehouse')));
 }
+
+function positionMarker(marker,x,y){
+  marker.style.setProperty('--marker-x',(x+worldOrigin.x)+'px');
+  marker.style.setProperty('--marker-y',(y+sceneOffsetY())+'px');
+}
+function showDistrictScene(){
+  const house=schoolHouses[roomId];
+  stage.dataset.scene=roomId??'village';
+  find('scene-sign').hidden=!house;
+  find('room-exit').hidden=!house;
+  for(const marker of villageMarkers)marker.hidden=Boolean(house);
+  for(const resident of residentActors){
+    resident.sprite.hidden=Boolean(house);resident.label.hidden=Boolean(house);
+  }
+  const marks=find('room-markers');
+  marks.replaceChildren();
+  if(house){
+    find('scene-title').textContent=house.name;
+    find('scene-caption').textContent='Chạm vào bàn để học';
+    house.topics.forEach((activity,index)=>{
+      const button=action(activity.title,()=>{
+        roomTopicIndex=index;openView('roomTopic');
+      },'marker room-marker');
+      positionMarker(button,studySpots[index][0],studySpots[index][1]+11+(index%2)*15);
+      marks.append(button);
+    });
+    const exit=action('Ra làng',leaveStudyHouse,'marker room-door');
+    positionMarker(exit,162,217);marks.append(exit);
+  }
+  renderLandscape();
+  drawActors();
+  cameraFrame();
+  viewport.getAnimations().forEach(animation=>animation.cancel());
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    viewport.animate([{opacity:.2,transform:'scale(.97)'},{opacity:1,transform:'scale(1)'}],
+      {duration:260,easing:'ease-out'});
+  }
+}
+const stage=viewport.parentElement;
+let villageReturn=null;
+function resetPosition(x,y){
+  stopRoute();clearDirections();
+  Object.assign(player,{x,y,direction:'down',frame:0});
+  Object.assign(kitten,{x:x-6,y:y+5,direction:'down'});
+  trail.splice(0,trail.length,{x:kitten.x,y:kitten.y});
+}
+function enterStudyHouse(id){
+  if(dialog.open)dialog.close();
+  villageReturn=schoolHouses[id].entry;
+  roomId=id;
+  resetPosition(162,176);
+  showDistrictScene();
+}
+function leaveStudyHouse(){
+  if(!roomId)return;
+  if(dialog.open)dialog.close();
+  roomId=null;
+  resetPosition(...villageReturn);
+  showDistrictScene();
+}
+find('room-exit').onclick=leaveStudyHouse;

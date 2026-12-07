@@ -2,7 +2,7 @@ const produce=[
   ['Carrot','당근','Cà rốt'],['Apple','사과','Táo'],['Cabbage','양배추','Bắp cải'],['Potato','감자','Khoai tây']
 ];
 const saveKey='lang-mam-v1';
-let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',avatar:'mam',xp:0};
+let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',avatar:'mam',colorTheme:'pastel',xp:0};
 try {const saved=JSON.parse(localStorage.getItem(saveKey));if(saved) state={...state,...saved};} catch {}
 const find=id=>document.getElementById(id);
 const dialog=find('dialog');
@@ -66,9 +66,9 @@ function openView(place) {
   drawView();
 }
 function drawView(){
-  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView};
+  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView,houses:housesView,roomTopic:roomTopicView,friends:friendsView};
   renderers[view]();
-  if(villagePlaces[view]) addLocationScene(view);
+  if(!roomId&&villagePlaces[view]) addLocationScene(view);
   content.querySelector('h2').focus();
 }
 function backFromGame(){
@@ -204,13 +204,15 @@ function quiz(title,prompt,answer,options,onContinue,explanation=''){
   }
   content.append(advance);
 }
-function practice(name, useScenarios=false){
+function practice(name, useScenarios=false, activity=null){
   const cards=lessons[name];
-  const pool=useScenarios?scenarios[name]:cards;
+  const set=useScenarios?scenarios[name]:cards;
+  const indices=useScenarios?activity?.scenarios:activity?.cards;
+  const pool=indices?indices.map(index=>set[index]):set;
   const order=shuffle(pool).slice(0,questionsPerRound);
   let index=0;
   function renderRound(){
-    const title=name+' · '+(index+1)+'/'+order.length;
+    const title=(activity?.title??name)+' · '+(index+1)+'/'+order.length;
     if(useScenarios){
       const [prompt,...cardIndices]=order[index];
       const replies=cardIndices.map(cardIndex=>textOf(cards[cardIndex]));
@@ -279,6 +281,39 @@ function changeCardPage(direction){
   const preferred=direction<0?previousPage:nextPage;
   (preferred.disabled?(direction<0?nextPage:previousPage):preferred).focus();
 }
+function housesView(){
+  panel('Khu nhà học','Chọn một ngôi nhà để vào. Trong mỗi nhà có ba bàn học theo chủ đề.');
+  const choices=group('house-list');
+  for(const [id,house] of Object.entries(schoolHouses)){
+    const button=action(house.name,()=>enterStudyHouse(id),'choice house-link');
+    button.style.setProperty('--house-swatch',house.roof);
+    const topics=document.createElement('small');
+    topics.textContent=house.topics.map(entry=>entry.title).join(' · ');
+    button.append(topics);
+    choices.append(button);
+  }
+}
+function roomTopicView(){
+  const house=schoolHouses[roomId];
+  const activity=house.topics[roomTopicIndex];
+  const cards=lessons[house.subject];
+  panel(activity.title,house.name+' · '+(state.language==='ko'?'Tiếng Hàn':'Tiếng Anh'));
+  const list=document.createElement('ul');
+  list.className='words';
+  for(const id of activity.cards){
+    const item=document.createElement('li');
+    const term=document.createElement('strong');
+    term.lang=state.language;
+    term.textContent=textOf(cards[id]);
+    item.append(term,' — '+cards[id][2]);
+    list.append(item);
+  }
+  content.append(list);
+  const buttons=group('study-actions');
+  buttons.append(action('Luyện 5 câu',()=>practice(house.subject,false,activity)));
+  if(activity.scenarios)buttons.append(action('Luyện tình huống',()=>practice(house.subject,true,activity),'small'));
+}
+
 document.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>{
   const place=button.dataset.place;
   if(villagePlaces[place]) visitPlace(place);
@@ -313,10 +348,16 @@ function updateVillageTime(now=new Date()){
     document.documentElement.dataset.period=period;
     find('village-period').textContent=period==='night'?'Đêm · giờ VN':'Ngày · giờ VN';
     find('theme-color').content=period==='night'?'#1d2037':'#F8F5EE';
-    paintVillage(period);
+    renderLandscape();
     drawIcon(find('clock-mark'),period==='night'?'moon':'sun');
   }
 }
+function renderLandscape(){
+  if(roomId)drawStudyRoom(roomId,renderedPeriod,state.colorTheme);
+  else paintVillage(renderedPeriod,state.colorTheme);
+}
+if(!Object.hasOwn(colorThemes,state.colorTheme))state.colorTheme='pastel';
+document.documentElement.dataset.palette=state.colorTheme;
 if(!periodSettings.includes(state.periodMode))state.periodMode='auto';
 periodMode.value=state.periodMode;
 periodMode.addEventListener('change',()=>{
