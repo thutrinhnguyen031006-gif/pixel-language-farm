@@ -164,3 +164,11 @@ dialog{border-radius:18px;box-shadow:0 8px 24px #1a132648;overscroll-behavior:co
   .world-stage[data-scene]:not([data-scene="village"]) .world-tools [data-place="study"]{display:none}
   .world-plane .room-marker{max-width:104px}
 }
+
+/* Direction glyphs use the HUD color on every platform. */
+.dpad button{display:grid;place-items:center}
+.dpad button span{width:0;height:0;border-right:5px solid transparent;border-left:5px solid transparent;border-bottom:8px solid currentColor}
+.dpad button[data-move="right"] span{rotate:90deg}
+.dpad button[data-move="down"] span{rotate:180deg}
+.dpad button[data-move="left"] span{rotate:-90deg}
+.location-scene{height:auto;aspect-ratio:150 / 76}
