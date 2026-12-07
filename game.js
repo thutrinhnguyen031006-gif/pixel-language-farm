@@ -2,7 +2,7 @@ const produce=[
   ['Carrot','당근','Cà rốt'],['Apple','사과','Táo'],['Cabbage','양배추','Bắp cải'],['Potato','감자','Khoai tây']
 ];
 const saveKey='lang-mam-v1';
-let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',xp:0};
+let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',avatar:'mam',xp:0};
 try {const saved=JSON.parse(localStorage.getItem(saveKey));if(saved) state={...state,...saved};} catch {}
 const find=id=>document.getElementById(id);
 const dialog=find('dialog');
@@ -32,19 +32,28 @@ function renderHud(){
   find('counters').innerHTML=[
     ['coin',state.coins,'xu'],['seed',state.seeds,'hạt'],['carrot',state.carrots,'cà rốt']
   ].map(([type,value,label])=>'<span class="counter" aria-label="'+value+' '+label+'">'+icon(type)+value+'</span>').join('');
+  paintIcons(find('counters'));
+}
+function questsView(){
+  panel(state.festival?'Quầy hàng đã mở!':'Mở lại quầy hàng',state.festival?'Hội chợ đã bắt đầu. Ghé chợ và kho để tiếp tục chơi.':'Giúp bà Mận chuẩn bị cho hội chợ mùa thu.','grandma');
   const next=state.harvested===0?'farm':state.sold===0?'market':!state.packed?'warehouse':'square';
   const steps=[
     [state.harvested>0,'Thu hoạch một củ cà rốt'],
     [state.sold>0,'Bán cà rốt tại chợ'],
     [state.packed,'Hoàn thành đơn ở kho']
   ];
-  find('quest').innerHTML='<h2>'+(state.festival?'Quầy hàng đã mở!':'Mở lại quầy hàng')+'</h2><p>'+(state.festival?'Hội chợ đã bắt đầu. Ghé chợ và kho để tiếp tục chơi.':'Giúp bà Mận chuẩn bị cho hội chợ mùa thu.')+'</p><ul class="steps">'+steps.map(([done,label])=>'<li'+(done?' class="done"':'')+'><span aria-hidden="true">'+(done?'✓':'□')+'</span>'+label+'</li>').join('')+'</ul>';
-  find('quest').append(action(state.festival?'Ghé hội chợ →':'Tiếp tục →',()=>openView(next),'action wide'));
-  paintIcons(find('counters'));
+  const list=group('steps');
+  for(const [done,label] of steps){
+    const item=document.createElement('div');
+    item.className=done?'done':'';
+    item.textContent=(done?'✓':'□')+' '+label;
+    list.append(item);
+  }
+  content.append(action(state.festival?'Ghé hội chợ →':'Tiếp tục →',()=>openView(next),'action wide'));
 }
 function panel(title,description='',character=''){
   content.innerHTML=(character?'<div class="portrait">'+icon(character)+'<div>':'')+
-    '<h2 tabindex="-1">'+title+'</h2>'+(description?'<p>'+description+'</p>':'')+(character?'</div></div>':'');
+    '<h2 id="panel-title" tabindex="-1">'+title+'</h2>'+(description?'<p>'+description+'</p>':'')+(character?'</div></div>':'');
   paintIcons(content);
 }
 function group(className) {
@@ -57,8 +66,9 @@ function openView(place) {
   drawView();
 }
 function drawView(){
-  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView};
+  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView};
   renderers[view]();
+  if(villagePlaces[view]) addLocationScene(view);
   content.querySelector('h2').focus();
 }
 function backFromGame(){
@@ -269,7 +279,11 @@ function changeCardPage(direction){
   const preferred=direction<0?previousPage:nextPage;
   (preferred.disabled?(direction<0?nextPage:previousPage):preferred).focus();
 }
-document.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>openView(button.dataset.place));
+document.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>{
+  const place=button.dataset.place;
+  if(villagePlaces[place]) visitPlace(place);
+  else openView(place);
+});
 find('back').onclick=backFromGame;
 find('close').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>lastTrigger?.focus());
