@@ -2,7 +2,7 @@ const produce=[
   ['Carrot','당근','Cà rốt'],['Apple','사과','Táo'],['Cabbage','양배추','Bắp cải'],['Potato','감자','Khoai tây']
 ];
 const saveKey='lang-mam-v1';
-let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',xp:0};
+let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',xp:0};
 try {const saved=JSON.parse(localStorage.getItem(saveKey));if(saved) state={...state,...saved};} catch {}
 const find=id=>document.getElementById(id);
 const dialog=find('dialog');
@@ -275,4 +275,44 @@ find('close').onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>lastTrigger?.focus());
 find('language').value=state.language;
 find('language').addEventListener('change',event=>{state.language=event.target.value;commit();});
+const villageClock = new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+});
+const periodMode=find('period-mode');
+const periodSettings=['auto','day','night'];
+const daylightStarts=6;
+const nightStarts=18;
+let renderedPeriod;
+
+function updateVillageTime(now=new Date()){
+  const clock=villageClock.format(now);
+  const hour=Number(clock.split(':')[0]);
+  const automaticPeriod=hour>=daylightStarts && hour<nightStarts?'day':'night';
+  const period=state.periodMode==='auto'?automaticPeriod:state.periodMode;
+  const clockElement=find('village-clock');
+  if(clockElement.dateTime!==clock){
+    clockElement.dateTime=clock;
+    clockElement.textContent=clock;
+  }
+  if(period!==renderedPeriod){
+    renderedPeriod=period;
+    document.documentElement.dataset.period=period;
+    find('village-period').textContent=period==='night'?'Đêm · giờ VN':'Ngày · giờ VN';
+    find('theme-color').content=period==='night'?'#1d2037':'#F8F5EE';
+    paintVillage(period);
+    drawIcon(find('clock-mark'),period==='night'?'moon':'sun');
+  }
+}
+if(!periodSettings.includes(state.periodMode))state.periodMode='auto';
+periodMode.value=state.periodMode;
+periodMode.addEventListener('change',()=>{
+  state.periodMode=periodMode.value;
+  commit();
+  updateVillageTime();
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)updateVillageTime();
+});
+updateVillageTime();
+setInterval(()=>updateVillageTime(),5000);
 renderHud();
