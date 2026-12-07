@@ -40,6 +40,9 @@ function drawIcon(canvas,type) {
       if(type==='seed'){r(7,7,6,5,'#75442f');r(8,7,4,2,'#f0b979');}
       if(type==='sprout'){r(9,5,2,8,'#5f8d41');r(5,5,4,3,'#acd667');r(4,4,3,2,'#acd667');r(11,4,4,3,'#95c258');r(14,3,2,2,'#95c258');}
     }
+  } else if(type==='friends'){
+    r(3,4,6,6,'#5A4E72');r(11,4,6,6,'#5A4E72');r(4,5,4,4,'#F8EAC6');r(12,5,4,4,'#FFB9D9');
+    r(2,11,8,5,'#5A4E72');r(10,11,8,5,'#5A4E72');r(3,12,6,3,'#B2E7BC');r(11,12,6,3,'#B9BFF8');
   } else if(type==='map'){
     r(2,4,16,12,'#5A4E72');r(3,5,14,10,'#F8EAC6');r(5,6,3,7,'#B2E7BC');
     r(11,6,4,7,'#A0E6EA');r(8,8,4,3,'#FFB9D9');r(9,9,2,2,'#94628d');
@@ -57,30 +60,41 @@ const villageColors = {
   cream:'#F8EAC6', paper:'#F8F5EE', pink:'#FFB9D9', blush:'#FFDDEC',
   mint:'#B2E7BC', stream:'#A0E6EA', lavender:'#B9BFF8', ink:'#5A4E72'
 };
-const worldOrigin={x:64,y:48};
+const worldOrigin={x:64,y:112};
+function paletteFor(theme) {
+  const tones=colorThemes[theme]?.landscape;
+  if(!tones)return villageColors;
+  const [mint,light,mid,ink,cream,stream]=tones;
+  return {...villageColors,mint,blush:light,pink:mid,ink,cream,stream,lavender:light};
+}
 const nightLights = [
-  [70,87,29],[156,108,25],[218,72,35],[244,75,28],[253,159,29],[-31,72,24],[329,152,22]
+  [70,87,29],[156,108,25],[218,72,35],[244,75,28],[253,159,29],[-31,72,24],[329,152,22],[-28,-65,31],[57,-65,31],[142,-65,31],[227,-65,31]
 ];
-function paintVillage(period) {
+function paintVillage(period,theme) {
   const canvas=document.getElementById('map');
   const {ctx,box:r,poly}=pixelPainter(canvas);
-  const colors=villageColors;
+  const colors=paletteFor(theme);
   ctx.save();
   ctx.translate(worldOrigin.x,worldOrigin.y);
   let seed=12417;
   function pick(n){seed=(seed*1664525+1013904223)>>>0;return (seed>>>8)%n;}
-  r(-64,-48,448,320,colors.mint);
-  const grass=['#a9deb5',colors.mint,'#b7e5b7','#bbe8bf','#a2d8b0'];
-  for(let y=-48;y<272;y+=8)for(let x=-64;x<384;x+=8)r(x,y,8,8,grass[pick(5)]);
-  for(let i=0;i<840;i++){
-    const x=pick(446)-64,y=pick(318)-48;
-    r(x,y,2+pick(3),1,['#8fc99f','#c6edc5','#ccedc1','#7cb696'][pick(4)]);
+  r(-64,-112,canvas.width,canvas.height,colors.mint);
+  const field=document.getElementById('map');
+  for(let i=0;i<330;i++){
+    const x=pick(field.width-4)-64,y=pick(field.height-3)-112;
+    r(x,y,2+pick(5),2,pick(3)?colors.blush:colors.ink);
   }
-  const river=[[285,-48],[313,-48],[292,0],[279,26],[285,44],[303,55],[334,61],[384,81],[384,111],
-    [337,90],[300,82],[276,70],[256,51],[249,30],[263,-1]];
+  for(let i=0;i<840;i++){
+    const x=pick(field.width-2)-64,y=pick(field.height-2)-112;
+    ctx.globalAlpha=.48;
+    r(x,y,2+pick(3),1,pick(2)?colors.paper:colors.ink);
+    ctx.globalAlpha=1;
+  }
+  const river=[[292,-112],[322,-112],[313,-48],[292,0],[279,26],[285,44],[303,55],[334,61],[384,81],[384,111],
+    [337,90],[300,82],[276,70],[256,51],[249,30],[263,-1],[285,-48]];
   poly(river.map(([x,y])=>[x-4,y+3]),'#77a992');poly(river,'#76bdc6');
-  poly([[291,-48],[309,-48],[288,0],[275,26],[280,46],[301,62],[333,66],[384,86],[384,104],
-    [337,84],[301,77],[278,65],[259,48],[253,31],[270,0]],colors.stream);
+  poly([[298,-112],[317,-112],[309,-48],[288,0],[275,26],[280,46],[301,62],[333,66],[384,86],[384,104],
+    [337,84],[301,77],[278,65],[259,48],[253,31],[270,0],[291,-48]],colors.stream);
   for(const [x,y] of [[266,15],[261,34],[272,47],[284,58],[307,68],[292,67],[310,77],[273,8]]){r(x,y,7,1,'#d2f6ee');r(x+2,y+2,3,1,'#8ccfda');}
   const paths=[
     [[-64,48],[-41,51],[-27,65],[-21,85],[1,105],[54,100],[75,92],[79,105],[56,112],[0,118],[-33,91],[-39,70],[-50,61],[-64,61]],
@@ -97,7 +111,7 @@ function paintVillage(period) {
     r(x-10,y+24,23,4,'#8bb696');
     r(x-3,y+13,6,12,'#8c6777');r(x-2,y+16,2,8,'#c4958e');
     r(x-5,y+24,10,2,'#906d7e');
-    const [shadow,mid,light,tip]=tone===1
+    const [shadow,mid,light,tip]=theme&&theme!=='pastel'?[colors.ink,colors.pink,colors.mint,colors.blush]:tone===1
       ? ['#9c668f','#de91b6',colors.pink,colors.blush]
       : tone===2
         ? ['#7976a6','#949bd9',colors.lavender,'#d7dcfc']
@@ -130,9 +144,11 @@ function paintVillage(period) {
   for(let i=0;i<8;i++)r(309+i*4,122+i,3,7,i%2?'#cea298':'#b99291');
   r(307,120,3,11,colors.ink);r(339,126,3,11,colors.ink);
   r(329,138,2,13,'#8c667b');r(327,140,6,6,colors.ink);r(328,141,4,4,colors.cream);
-  function house(x,y,w,palette){
+  function house(x,y,w,palette,wall=colors.cream){
     const [roof,shade,highlight]=palette;
-    r(x-3,y+47,w+9,7,'#8caf97');r(x,y+20,w,29,colors.ink);r(x+2,y+22,w-4,25,colors.cream);r(x+3,y+44,w-6,3,'#cda98d');
+    r(x-3,y+47,w+9,7,'#8caf97');r(x,y+20,w,29,colors.ink);r(x+2,y+22,w-4,25,wall);
+    r(x+w-5,y+24,3,22,'#d1a694');r(x+4,y+25,1,19,'#f4dfcc');
+    for(let dx=8;dx<w-5;dx+=7){r(x+dx,y+25,1,2,'#bd9291');r(x+dx-3,y+42,3,1,'#bd9291');}r(x+3,y+44,w-6,3,'#cda98d');
     r(x+w-13,y+3,6,12,colors.ink);r(x+w-14,y+3,8,3,'#ad8d9c');
     poly([[x-6,y+24],[x+w/2,y],[x+w+6,y+24]],shade);
     poly([[x-3,y+21],[x+w/2,y+2],[x+w+3,y+21]],roof);
@@ -141,6 +157,7 @@ function paintVillage(period) {
     for(const xx of [x+5,x+w-13]){r(xx,y+29,8,8,colors.ink);r(xx+1,y+30,6,6,colors.stream);r(xx+3,y+30,1,6,colors.cream);r(xx,y+37,8,2,'#a3839a');}
     r(x+w/2-8,y+49,16,2,'#ceb59f');
   }
+  drawSchoolDistrict(r,poly,house,colors);
   house(48,47,46,[colors.pink,'#926486',colors.blush]);
   house(230,118,45,[colors.lavender,colors.ink,'#dce0ff']);
   // Striped canvas awning with small crates of produce underneath.
@@ -183,6 +200,7 @@ function paintVillage(period) {
   for(const [x,y] of [[246,39],[279,84],[185,49],[25,113],[110,192]]){
     r(x,y+2,6,3,'#8d829b');r(x+1,y,4,3,'#c4b9ce');r(x+1,y,2,1,colors.paper);
   }
+  for(const [x,y] of [[-54,-83],[6,-94],[83,-95],[171,-93],[262,-78],[329,-77],[365,-87],[340,-26],[-47,-12],[256,-10],[355,268]])tree(x,y,(x+400)%3);
   ctx.restore();
   if(period==='night') shadeVillage(ctx,canvas.width,canvas.height);
 }
