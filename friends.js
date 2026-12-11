@@ -50,9 +50,7 @@ function rememberFriend(friend) {
   return true;
 }
 function clearFriendActor() {
-  friendActor?.sprite.remove();
-  friendActor?.label.remove();
-  friendActor=null;remotePosition=null;
+  friendActor=null;remotePosition=null;friendGhost=null;
 }
 function disconnectFriend() {
   resetTownDuo();
@@ -121,8 +119,8 @@ function useFriendChannel(current,channel) {
     if(packet.type!=='position'||!current.remote||!decodeLook(packet.look)
       ||!Object.hasOwn(vectors,packet.direction)
       ||!Number.isInteger(packet.frame)||packet.frame<0||packet.frame>3
-      ||!Number.isFinite(packet.x)||!Number.isFinite(packet.y)||packet.x<townBounds.left||packet.x>townBounds.right||packet.y<townBounds.top||packet.y>townBounds.bottom
-      ||(packet.scene!=='village'&&!Object.hasOwn(allVillageRooms,packet.scene)))return;
+      ||!Number.isFinite(packet.x)||!Number.isFinite(packet.y)||packet.x<-50||packet.x>4000||packet.y<0||packet.y>300
+      ||!validSceneKey(packet.scene))return;
     remotePosition=packet;
   };
 }
@@ -184,28 +182,18 @@ async function applyAnswer(value) {
 function syncFriendPosition(now) {
   if(!session?.joined)return;
   const channel=session.channel;
-  const scene=roomId??'village';
+  const here=sceneKey();
   if(channel?.readyState==='open'&&now-lastSync>=110){
     lastSync=now;
     const data=JSON.stringify({type:'position',x:Math.round(player.x),y:Math.round(player.y),
-      look:encodeLook(state.look),frame:player.frame,direction:player.direction,scene});
+      look:encodeLook(state.look),frame:player.frame,direction:player.direction,scene:here});
     if(data!==lastPositionSent&&channel.bufferedAmount<4000){channel.send(data);lastPositionSent=data;}
   }
-  if(!remotePosition||remotePosition.scene!==scene){
-    if(friendActor){friendActor.sprite.hidden=true;friendActor.label.hidden=true;}
-    return;
-  }
-  if(!friendActor){friendActor=addActor(session.remote.name);friendActor.label.classList.add('friend-name');}
-  const {look,direction,frame,x,y}=remotePosition;
-  const pose=look+direction+frame;
-  if(pose!==friendActor.pose){
-    if(friendActor.lookCode!==look){friendActor.look=decodeLook(look);friendActor.lookCode=look;}
-    personSprite(friendActor.sprite,friendActor.look,direction,frame);
-    friendActor.pose=pose;
-  }
-  friendActor.label.textContent=session.remote.name;
-  friendActor.sprite.hidden=false;friendActor.label.hidden=false;
-  setActorPosition(friendActor,x,y);
+  if(!remotePosition){friendGhost=null;return;}
+  // street.js vẽ bạn ngay trong khung phố khi hai người ở cùng một nơi.
+  const {look,direction,frame,x,y,scene}=remotePosition;
+  if(friendActor?.lookCode!==look)friendActor={lookCode:look,look:decodeLook(look)};
+  friendGhost={look:friendActor.look,name:session.remote.name,x,y,direction,frame,scene};
 }
 function refreshFriends() {
   if(dialog.open&&view==='friends')friendsView();

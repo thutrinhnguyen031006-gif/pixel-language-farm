@@ -3,72 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta id="theme-color" name="theme-color" content="#F8F5EE">
-<title>Làng Mầm · Làng ven suối</title>
-<link rel="preload" href="assets/fonts/super-pixel-vn.woff?v=2" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=avatar">
-<script>
-/* Font pixel chỉ sắc khi một điểm ảnh của chữ (0,1em) bằng đúng một điểm ảnh màn hình.
-   Tính cỡ chữ theo devicePixelRatio của từng máy rồi làm tròn về bội số gần nhất. */
-(function(){
-  function fit(){
-    const unit=10/(window.devicePixelRatio||1);
-    const size=target=>(Math.max(1,Math.round(target/unit))*unit).toFixed(3)+'px';
-    const style=document.documentElement.style;
-    for(const [name,target] of [['xs',9],['sm',11],['md',14],['lg',19],['xl',28]])style.setProperty('--fs-'+name,size(target));
-  }
-  fit();
-  addEventListener('resize',fit);
-})();
-</script>
-<script src="scenery.js?v=avatar" defer></script>
-<script src="pixel-kit.js?v=avatar" defer></script>
-<script src="characters.js?v=avatar" defer></script>
-<script src="art.js?v=avatar" defer></script>
-<script src="lessons.js?v=avatar" defer></script>
-<script src="path.js?v=avatar" defer></script>
-<script src="learn.js?v=avatar" defer></script>
-<script src="town.js?v=avatar" defer></script>
-<script src="town-art.js?v=avatar" defer></script>
-<script src="district.js?v=avatar" defer></script>
-<script src="game.js?v=avatar" defer></script>
-<script src="farm.js?v=avatar" defer></script>
-<script src="world.js?v=avatar" defer></script>
-<script src="friends.js?v=avatar" defer></script>
+<meta id="theme-color" name="theme-color" content="#2b2433">
+<title>Làng Mầm · Phố đi ngang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=pho1">
+<script src="scenery.js?v=pho1" defer></script>
+<script src="pixel-kit.js?v=pho1" defer></script>
+<script src="characters.js?v=pho1" defer></script>
+<script src="art.js?v=pho1" defer></script>
+<script src="lessons.js?v=pho1" defer></script>
+<script src="path.js?v=pho1" defer></script>
+<script src="learn.js?v=pho1" defer></script>
+<script src="town.js?v=pho1" defer></script>
+<script src="town-art.js?v=pho1" defer></script>
+<script src="district.js?v=pho1" defer></script>
+<script src="game.js?v=pho1" defer></script>
+<script src="farm.js?v=pho1" defer></script>
+<script src="street-art.js?v=pho1" defer></script>
+<script src="maps.js?v=pho1" defer></script>
+<script src="street.js?v=pho1" defer></script>
+<script src="friends.js?v=pho1" defer></script>
 </head>
 <body>
 <main class="world-stage" aria-label="Thế giới Làng Mầm">
-<div class="world-viewport" id="world-viewport">
-<div class="world-plane" id="world-plane">
-<canvas id="map" width="592" height="480" aria-hidden="true"></canvas>
-<div id="room-markers"></div>
-<div id="actors" aria-hidden="true"></div>
-<div id="destination" class="destination" hidden aria-hidden="true"></div>
-<button class="marker home" data-place="home">Nhà bà</button>
-<button class="marker farm" data-place="farm">Nông trại</button>
-<button class="marker market" data-place="market">Chợ làng</button>
-<button class="marker warehouse" data-place="warehouse">Kho hàng</button>
-<button class="marker square" data-place="square">Quảng trường</button>
-<button class="marker garden" data-place="garden">Vườn hoa</button>
-<button class="marker dock" data-place="dock">Bến suối</button>
-<div id="house-markers"></div>
-<div id="town-markers"></div>
-</div>
-</div>
+<canvas id="street" class="street" aria-label="Con phố, đi sang trái hoặc phải"></canvas>
 <div id="scene-transition" class="scene-transition" aria-hidden="true"></div>
-<header class="world-hud" aria-label="Thông tin trong làng">
-<div class="world-brand hud-panel"><canvas width="20" height="20" data-icon="sprout" aria-hidden="true"></canvas><div><h1>Làng Mầm</h1><p id="chapter"></p></div></div>
+<header class="hud-top" aria-label="Thông tin người chơi">
+<div class="who hud-panel">
+<canvas id="face" width="24" height="30" aria-hidden="true"></canvas>
+<div><b id="who-name"></b><span id="who-level"></span><div class="bar" aria-hidden="true"><i id="xp-bar"></i></div><p id="chapter"></p></div>
+</div>
+<div class="place-label"><b id="place-name"></b><span id="place-sub"></span></div>
+<div class="hud-right">
 <div class="counters hud-panel" id="counters" aria-label="Tài nguyên"></div>
 <div class="village-time hud-panel">
 <canvas class="clock-mark" id="clock-mark" width="20" height="20" aria-hidden="true"></canvas>
 <div class="time-info"><time id="village-clock"></time><span id="village-period"></span></div>
 <label><span class="sr">Chế độ ngày đêm</span><select class="period-select" id="period-mode"><option value="auto">Tự động</option><option value="day">Ban ngày</option><option value="night">Ban đêm</option></select></label>
 </div>
+<canvas class="minimap" id="minimap" width="120" height="24" aria-hidden="true"></canvas>
 <label class="language"><span class="sr">Ngôn ngữ học</span><select id="language"><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option></select></label>
+</div>
 </header>
-<div class="scene-sign hud-panel" id="scene-sign" hidden><strong id="scene-title"></strong><span id="scene-caption"></span></div>
 <nav class="world-tools" aria-label="Nút chức năng">
-<button class="hud-button" id="room-exit" data-room-exit hidden><span aria-hidden="true">←</span><span>Ra làng</span></button>
+<button class="hud-button" data-place="travel"><canvas width="20" height="20" data-icon="map" aria-hidden="true"></canvas><span>Bản đồ</span></button>
 <button class="hud-button" data-place="path"><canvas width="20" height="20" data-icon="book" aria-hidden="true"></canvas><span>Lộ trình</span></button>
 <button class="hud-button" data-place="review"><canvas width="20" height="20" data-icon="review" aria-hidden="true"></canvas><span>Ôn tập</span></button>
 <button class="hud-button" data-place="farm"><canvas width="20" height="20" data-icon="sprout" aria-hidden="true"></canvas><span>Nông trại</span></button>
@@ -77,15 +57,10 @@
 <button class="hud-button" data-place="friends"><canvas width="20" height="20" data-icon="friends" aria-hidden="true"></canvas><span>Bạn bè</span></button>
 <button class="hud-button" data-place="avatars"><canvas width="20" height="20" data-icon="player" aria-hidden="true"></canvas><span>Tủ đồ</span></button>
 </nav>
-<div class="world-bottom">
-<div class="dpad" aria-label="Điều khiển di chuyển">
-<button type="button" data-move="up" aria-label="Đi lên"><span aria-hidden="true"></span></button>
-<button type="button" data-move="left" aria-label="Sang trái"><span aria-hidden="true"></span></button>
-<button type="button" data-move="down" aria-label="Đi xuống"><span aria-hidden="true"></span></button>
-<button type="button" data-move="right" aria-label="Sang phải"><span aria-hidden="true"></span></button>
-</div>
-<div class="world-hint hud-panel"><span>Chạm đất để đi · WASD / phím mũi tên</span><a href="https://github.com/thutrinhnguyen031006-gif/pixel-language-farm">Mã nguồn</a></div>
-</div>
+<section class="chatbox" id="chatbox" aria-live="polite" aria-label="Khung trò chuyện">
+<canvas id="chat-face" width="48" height="60" aria-hidden="true"></canvas>
+<div class="chat-body"><div class="chat-name" id="chat-name"></div><div class="chat-line" id="chat-line"></div><div class="chat-sub" id="chat-sub"></div><div class="chat-actions" id="chat-actions"></div></div>
+</section>
 </main>
 <dialog id="dialog" aria-labelledby="panel-title"><div class="dialog-head"><button class="small" id="back" type="button">← Quay lại</button><button class="small" id="close" type="button" aria-label="Đóng">✕</button></div><div id="content"></div><div id="dialog-toast" role="status"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>

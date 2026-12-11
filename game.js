@@ -333,10 +333,8 @@ function updateVillageTime(now=new Date()){
     drawIcon(find('clock-mark'),period==='night'?'moon':'sun');
   }
 }
-function renderLandscape(){
-  if(roomId)drawStudyRoom(roomId,renderedPeriod);
-  else paintVillage(renderedPeriod);
-}
+/* street.js thay hàm này để đổi phố sang ngày hoặc đêm. */
+function renderLandscape(){}
 if(!periodSettings.includes(state.periodMode))state.periodMode='auto';
 periodMode.value=state.periodMode;
 periodMode.addEventListener('change',()=>{
