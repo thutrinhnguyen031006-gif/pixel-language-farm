@@ -31,7 +31,17 @@ Từ vựng thông thường được chọn lọc từ PDF **2000 từ vựng t
 
 Tiến độ dùng localStorage của trang. Mỗi trình duyệt và mỗi địa chỉ web có dữ liệu riêng.
 
-## Nhà học và bạn bè
+## Vườn học từ, nghe và ôn tập
+
+learn.js chứa cây trồng, chủ đề Nông trại, giọng đọc, nhận giọng nói và lịch ôn tập.
+
+- Vườn trồng được cà rốt, bắp cải, ngô, cà chua và bí ngô. Mua hạt và bán nông sản ở chợ. Sau khi gieo, mỗi bước tưới, chăm và thu hoạch là một câu hỏi ngoại ngữ. Bước chăm mầm là câu hỏi nghe. Đúng ngay lần đầu cả ba bước thì được thu gấp đôi.
+- Nút loa cạnh mỗi từ đọc từ đó bằng giọng của trình duyệt (en-US hoặc ko-KR). Nếu máy chưa cài giọng tiếng Hàn, game báo một lần.
+- Phát âm dùng micro và nhận giọng nói của Chrome hoặc Edge. Đọc khớp khoảng 75% trở lên thì đạt.
+- Ôn tập dùng hộp Leitner 0–6. Đúng ngay lần đầu thì từ lên một hộp, lần ôn sau giãn ra 10 phút, 1, 3, 7, 16 rồi 35 ngày. Sai thì từ về hộp 0 và được hỏi lại sau một phút. Lượt luyện ưu tiên từ đến hạn, sau đó tới từ mới. Màn Ôn tập có chuỗi ngày học, tỷ lệ đúng, mức thuộc từng chủ đề (hộp 3 trở lên) và các từ hay nhầm.
+- Thêm cây trồng ở `crops`, thêm từ ở `lessons['Nông trại']` trong learn.js.
+
+Nhà học và bạn bè
 
 - `district.js` chứa bốn nhà học, các chủ đề, bảng màu và nội thất pixel. `lessons.js` chứa thẻ từ và tình huống. Mỗi bàn mở một nhóm bài ở cả hai ngôn ngữ.
 - Màu nền và đồ vật được phối theo từng khu. Đồng hồ điều khiển ánh sáng ban ngày và ban đêm.
