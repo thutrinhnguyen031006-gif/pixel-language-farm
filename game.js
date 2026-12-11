@@ -61,7 +61,8 @@ function questsView(){
   content.append(action(description+' →',()=>travelTownTo(place),'small'));
 }
 function panel(title,description='',character=''){
-  content.innerHTML=(character?'<div class="portrait">'+icon(character)+'<div>':'')+
+  const portrait=character?'<canvas width="'+chibiWidth+'" height="'+chibiHeight+'" data-icon="'+character+'" aria-hidden="true"></canvas>':'';
+  content.innerHTML=(character?'<div class="portrait">'+portrait+'<div>':'')+
     '<h2 id="panel-title" tabindex="-1">'+title+'</h2>'+(description?'<p>'+description+'</p>':'')+(character?'</div></div>':'');
   paintIcons(content);
 }
@@ -148,7 +149,7 @@ function marketView(){
   townMarketGoods();
 }
 function warehouseView(){
-  panel('Kho hàng','Anh Tín · “Giúp anh soạn đơn hoặc kiểm phiếu trước khi giao nhé.”','player');
+  panel('Kho hàng','Anh Tín · “Giúp anh soạn đơn hoặc kiểm phiếu trước khi giao nhé.”','keeper');
   const menu=group('choices');
   menu.append(action('Soạn đơn nông sản →',()=>startMini('pack')));
   menu.append(action('Đối chiếu phiếu hàng →',()=>startMini('audit')));

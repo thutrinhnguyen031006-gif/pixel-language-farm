@@ -23,7 +23,7 @@ function pixelPainter(canvas) {
 }
 function drawIcon(canvas,type) {
   const {ctx,box:r}=pixelPainter(canvas);
-  ctx.clearRect(0,0,20,20);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
   if(type==='sun'){
     r(5,5,10,10,'#5A4E72');r(4,8,12,4,'#5A4E72');r(6,6,8,8,'#F8EAC6');
     r(9,1,2,2,'#5A4E72');r(9,17,2,2,'#5A4E72');r(1,9,2,2,'#5A4E72');r(17,9,2,2,'#5A4E72');
@@ -49,13 +49,11 @@ function drawIcon(canvas,type) {
   } else if(type==='crate'||type==='book'){
     r(3,3,14,14,'#553629');r(4,4,12,12,type==='book'?'#7a9c57':'#bc8150');
     r(6,6,8,2,type==='book'?'#d4d99a':'#73492f');r(6,11,8,2,type==='book'?'#d4d99a':'#73492f');r(4,15,12,1,'#e8bd80');
-  } else {
-    const clothes=type==='grandma'?'#B9BFF8':type==='seller'?'#d67fa7':'#666496';
-    r(6,2,8,3,type==='grandma'?'#ded3c1':'#8f5439');r(4,4,12,6,type==='grandma'?'#ded3c1':'#aa744d');
-    r(6,6,8,7,'#edb68f');r(7,8,1,2,'#452c25');r(12,8,1,2,'#452c25');r(9,11,2,1,'#a35b50');
-    r(5,13,10,5,clothes);r(7,18,2,2,'#49342c');r(11,18,2,2,'#49342c');
+  } else if(Object.hasOwn(characterIcons,type)){
+    drawChibi(ctx,characterIcons[type],0,0,canvas.width,canvas.height);
   }
 }
+
 const villageColors = {
   cream:'#F8EAC6', paper:'#F8F5EE', pink:'#FFB9D9', blush:'#FFDDEC',
   mint:'#B2E7BC', stream:'#A0E6EA', lavender:'#B9BFF8', ink:'#5A4E72'

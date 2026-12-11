@@ -100,7 +100,7 @@ function drawStudyRoom(id,period) {
   for(const x of [68,256])drawFurniture(ctx,'bookcase',x,82,27,42);
   if(civicRooms[id]){
     const attendant=id==='school'?'teacher':'nurse';
-    drawAtlasSprite(ctx,townPeople,4,peopleTiles[attendant],124,109,24,31);
+    drawChibi(ctx,residentLooks[attendant],112,79,24,30);
   }
   const furniture=id==='school'?'vocabulary':id==='clinic'?'accounting':id;
   house.topics.forEach((_,index)=>{

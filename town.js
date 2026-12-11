@@ -29,21 +29,21 @@ const livestock={
 const feedDuration=18000;
 const animalsLimit=12;
 const fixedTownResidents={
-  grandma:{name:'Bà Mận',sprite:'grandma',path:[[101,114],[108,116],[100,121]],line:'Hội chợ sắp tới rồi!',portrait:'grandma'},
-  vendor:{name:'Chị Nhi',sprite:'vendor',path:[[206,102],[214,105],[230,104]],line:'Rau mới hái đây!',portrait:'seller'},
-  keeper:{name:'Anh Tín',sprite:'keeper',path:[[275,173],[280,184],[270,179]],line:'Kho có đơn mới!',portrait:'player'},
-  driver:{name:'Chú Lâm',sprite:'driver',path:[[160,223],[154,228],[155,238]],line:'Xe đi trường sắp đón!',portrait:'player'},
-  nurse:{name:'Y tá Vy',sprite:'nurse',path:[[429,61],[436,68],[428,69]],line:'Quầy tiếp đón bên này.',portrait:'seller'},
-  teacher:{name:'Cô Hà',sprite:'teacher',path:[[435,187],[428,190],[438,198]],line:'Các em nhớ xem giờ học nhé.',portrait:'grandma'},
-  rancher:{name:'Chị Thảo',sprite:'rancher',path:[[-9,254],[-7,262],[-14,270]],line:'Đàn gà đang chờ ăn.',portrait:'seller'},
-  student:{name:'Bé Bắp',sprite:'student',path:[[220,111],[226,119],[218,129],[207,117]],line:'Con muốn mua táo!',portrait:'player'},
-  fruit:{name:'Cô Lựu',sprite:'vendor',path:[[247,109],[250,118],[237,125]],line:'Mời thử một miếng nhé.',hue:35,portrait:'seller'},
-  baker:{name:'Chú Phúc',sprite:'keeper',path:[[169,109],[181,105],[190,99]],line:'Bánh vừa ra lò!',hue:-30,portrait:'player'},
-  neighbor:{name:'Chị Sen',sprite:'rancher',path:[[189,131],[201,122],[210,134]],line:'Đi chợ trước khi trời tối.',hue:24,portrait:'seller'},
-  mail:{name:'Bạn An',sprite:'student',path:[[177,148],[198,155],[220,154]],line:'Bạn nhận thư nhé!',hue:-38,portrait:'player'},
-  trader:{name:'Anh Duy',sprite:'driver',path:[[261,107],[252,128],[242,137]],line:'Chút nữa xe hàng tới.',hue:16,portrait:'player'},
-  guest:{name:'Bạn Mai',sprite:'nurse',path:[[119,103],[132,108],[139,120]],line:'Nhà học ở đầu ngõ.',hue:-28,portrait:'seller'},
-  bookish:{name:'Bạn Yến',sprite:'teacher',path:[[98,-83],[77,-80],[76,-53]],line:'Mình tìm bàn hội thoại.',hue:19,portrait:'grandma'}
+  grandma:{name:'Bà Mận',sprite:'grandma',path:[[101,114],[108,116],[100,121]],line:'Hội chợ sắp tới rồi!'},
+  vendor:{name:'Chị Nhi',sprite:'vendor',path:[[206,102],[214,105],[230,104]],line:'Rau mới hái đây!'},
+  keeper:{name:'Anh Tín',sprite:'keeper',path:[[275,173],[280,184],[270,179]],line:'Kho có đơn mới!'},
+  driver:{name:'Chú Lâm',sprite:'driver',path:[[160,223],[154,228],[155,238]],line:'Xe đi trường sắp đón!'},
+  nurse:{name:'Y tá Vy',sprite:'nurse',path:[[429,61],[436,68],[428,69]],line:'Quầy tiếp đón bên này.'},
+  teacher:{name:'Cô Hà',sprite:'teacher',path:[[435,187],[428,190],[438,198]],line:'Các em nhớ xem giờ học nhé.'},
+  rancher:{name:'Chị Thảo',sprite:'rancher',path:[[-9,254],[-7,262],[-14,270]],line:'Đàn gà đang chờ ăn.'},
+  student:{name:'Bé Bắp',sprite:'student',path:[[220,111],[226,119],[218,129],[207,117]],line:'Con muốn mua táo!'},
+  fruit:{name:'Cô Lựu',sprite:'fruit',path:[[247,109],[250,118],[237,125]],line:'Mời thử một miếng nhé.'},
+  baker:{name:'Chú Phúc',sprite:'baker',path:[[169,109],[181,105],[190,99]],line:'Bánh vừa ra lò!'},
+  neighbor:{name:'Chị Sen',sprite:'neighbor',path:[[189,131],[201,122],[210,134]],line:'Đi chợ trước khi trời tối.'},
+  mail:{name:'Bạn An',sprite:'mail',path:[[177,148],[198,155],[220,154]],line:'Bạn nhận thư nhé!'},
+  trader:{name:'Anh Duy',sprite:'trader',path:[[261,107],[252,128],[242,137]],line:'Chút nữa xe hàng tới.'},
+  guest:{name:'Bạn Mai',sprite:'guest',path:[[119,103],[132,108],[139,120]],line:'Nhà học ở đầu ngõ.'},
+  bookish:{name:'Bạn Yến',sprite:'bookish',path:[[98,-83],[77,-80],[76,-53]],line:'Mình tìm bàn hội thoại.'}
 };
 const townChats={
   grandma:[
@@ -147,7 +147,7 @@ function townNpcView(){
 function renderTownConversation(){
   const id=activeTownNpc,npc=fixedTownResidents[id];
   const portrait=document.createElement('canvas');
-  portrait.width=68;portrait.height=74;portrait.className='story-portrait';
+  portrait.width=chibiWidth;portrait.height=chibiHeight;portrait.className='story-portrait';
   portrait.setAttribute('aria-hidden','true');
   drawTownPortrait(portrait,npc);
   content.prepend(portrait);
@@ -227,7 +227,7 @@ function stockText(){
   return Object.values(livestock).map(item=>item.produce+': '+state.town.stock[item.product]).join(' · ');
 }
 function ranchView(){
-  panel('Trại Đồi Cỏ','Cám: '+state.town.feed+' · '+stockText(),'seller');
+  panel('Trại Đồi Cỏ','Cám: '+state.town.feed+' · '+stockText(),'rancher');
   const buttons=group('study-actions');
   buttons.append(action('Mua 3 phần cám · 3 xu',()=>{
     if(state.coins<3)return;
@@ -309,7 +309,7 @@ function townMarketGoods(){
     action('Mini game: Khách ghé quầy',()=>startTownActivity('marketChat'),'small'));
 }
 function transportView(){
-  panel('Bến xe ven suối','Chú Lâm · “Lên taxi vàng, 2 xu một chuyến.”','player');
+  panel('Bến xe ven suối','Chú Lâm · “Lên taxi vàng, 2 xu một chuyến.”','driver');
   const links=group('travel-list');
   for(const place of ['market','school','clinic','ranch']){
     const button=action('Đến '+villagePlaces[place].name,()=>{
