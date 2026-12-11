@@ -194,3 +194,18 @@ dialog{border-radius:18px;box-shadow:0 8px 24px #1a132648;overscroll-behavior:co
   .world-stage[data-scene]:not([data-scene="village"]) .world-tools [data-place="ranch"]{display:none}
 }
 .actor:not(.cat):not([class*="town-"]){width:24px;height:30px}
+/* Học trong vườn: nút loa, chọn hạt, ôn tập */
+.speak{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.speak canvas{width:18px}
+.words .speak{margin-left:8px;min-height:32px;min-width:32px;padding:3px 6px}
+.listen-row{margin:2px 0 6px}
+.seed-picker{margin:10px 0}
+.seed-picker button{display:inline-flex;align-items:center;gap:6px}
+.seed-picker canvas{width:20px}
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.stat{padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:var(--seedbed);font-weight:700}
+.mastery{display:grid;gap:10px;margin:10px 0 16px}
+.mastery-row{display:grid;gap:4px;font-size:13px}
+.bar{height:10px;background:var(--soft);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent)}
+#content .say-term{font-size:28px;font-weight:800;color:var(--ink);margin:6px 0 2px}

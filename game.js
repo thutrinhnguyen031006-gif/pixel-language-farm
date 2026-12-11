@@ -5,6 +5,16 @@ const saveKey='lang-mam-v1';
 let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',avatar:'mam',xp:0};
 try {const saved=JSON.parse(localStorage.getItem(saveKey));if(saved) state={...state,...saved};} catch {}
 prepareTownProgress();
+prepareGardenProgress();
+function prepareGardenProgress(){
+  // Bản lưu cũ ghi mỗi ô đất là một số (giai đoạn của cà rốt).
+  state.plots=state.plots.map(plot=>typeof plot==='number'?{crop:plot?'carrot':null,stage:plot,perfect:true}:plot);
+  const empty=Object.fromEntries(Object.keys(crops).filter(id=>id!=='carrot').map(id=>[id,0]));
+  state.seedBag={...empty,...state.seedBag};
+  state.crops={...empty,...state.crops};
+  state.srs=state.srs??{};
+  state.study={right:0,wrong:0,streak:0,lastDay:'',...state.study};
+}
 const find=id=>document.getElementById(id);
 const dialog=find('dialog');
 const content=find('content');
@@ -34,7 +44,7 @@ function commit() {
 function renderHud(){
   find('chapter').textContent=state.town.story===3?'CHƯƠNG 2 · CHUYẾN XE ĐẦU TIÊN':state.festival?'HỘI CHỢ ĐÃ MỞ':'CHƯƠNG 1 · VỀ LÀNG';
   find('counters').innerHTML=[
-    ['coin',state.coins,'xu'],['seed',state.seeds,'hạt'],['carrot',state.carrots,'cà rốt']
+    ['coin',state.coins,'xu'],['seed',totalSeeds(),'hạt giống'],['carrot',totalCrops(),'nông sản']
   ].map(([type,value,label])=>'<span class="counter" aria-label="'+value+' '+label+'">'+icon(type)+value+'</span>').join('');
   paintIcons(find('counters'));
 }
@@ -42,8 +52,8 @@ function questsView(){
   panel(state.festival?'Quầy hàng đã mở!':'Mở lại quầy hàng',state.festival?'Hội chợ đã bắt đầu. Ghé chợ và kho để tiếp tục chơi.':'Giúp bà Mận chuẩn bị cho hội chợ mùa thu.','grandma');
   const next=state.harvested===0?'farm':state.sold===0?'market':!state.packed?'warehouse':'square';
   const steps=[
-    [state.harvested>0,'Thu hoạch một củ cà rốt'],
-    [state.sold>0,'Bán cà rốt tại chợ'],
+    [state.harvested>0,'Thu hoạch một lứa rau củ'],
+    [state.sold>0,'Bán nông sản tại chợ'],
     [state.packed,'Hoàn thành đơn ở kho']
   ];
   const list=group('steps');
@@ -76,7 +86,7 @@ function openView(place) {
   drawView();
 }
 function drawView(){
-  const renderers={home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView,houses:housesView,roomTopic:roomTopicView,friends:friendsView,ranch:ranchView,transport:transportView,townNpc:townNpcView,civicTopic:civicTopicView,townDuo:townDuoView};
+  const renderers={review:reviewView,home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView,houses:housesView,roomTopic:roomTopicView,friends:friendsView,ranch:ranchView,transport:transportView,townNpc:townNpcView,civicTopic:civicTopicView,townDuo:townDuoView};
   renderers[view]();
   if(!roomId&&villagePlaces[view]) addLocationScene(view);
   content.querySelector('h2').focus();
@@ -92,49 +102,86 @@ function homeView(){
   panel('Nhà bà Mận',state.festival?'“Quầy hàng sáng đèn rồi! Bà tự hào về cháu.”':'“Về đúng lúc rồi! Bà để sẵn hai gói hạt giống. Bán được mẻ cà rốt đầu tiên thì mình sẽ có thêm tiền chuẩn bị quầy.”','grandma');
   content.append(action('Ra vườn →',()=>openView('farm')),action('Trò chuyện với bà',()=>talkTownNpc('grandma'),'small'));
 }
+let selectedSeed='carrot';
 function farmView(){
-  panel('Vườn của bạn','Chạm ô đất để gieo hạt, tưới nước hoặc thu hoạch.');
+  panel('Vườn của bạn','Gieo hạt, rồi trả lời đúng câu hỏi '+languageName(state.language)+' để tưới, chăm và thu hoạch. Đúng ngay lần đầu cả ba bước thì được thu gấp đôi.');
+  if(!seedStock(selectedSeed))selectedSeed=Object.keys(crops).find(id=>seedStock(id))??selectedSeed;
+  const picker=group('selectrow seed-picker');
+  picker.setAttribute('aria-label','Chọn hạt để gieo');
+  for(const [id,crop] of Object.entries(crops)){
+    if(!seedStock(id)&&id!==selectedSeed)continue;
+    const button=action('',()=>{selectedSeed=id;farmView();content.querySelector('.seed-picker [aria-pressed="true"]').focus();},'small');
+    button.innerHTML=icon(id==='carrot'?'carrot':id)+'<span>'+crop.name+' × '+seedStock(id)+'</span>';
+    button.setAttribute('aria-pressed',String(id===selectedSeed));
+    picker.append(button);
+  }
   const plots=group('plots');
-  const stages=[['soil','Gieo hạt'],['seed','Tưới cây'],['sprout','Chăm mầm'],['carrot','Thu hoạch']];
-  state.plots.forEach((stage,index)=>{
-    const [sprite,label]=stages[stage];
+  const stages=[['soil','Gieo hạt'],['seed','Tưới cây'],['sprout','Chăm mầm'],[null,'Thu hoạch']];
+  state.plots.forEach((plot,index)=>{
+    const [sprite,label]=stages[plot.stage];
+    const name=plot.crop?crops[plot.crop].name+' · ':'';
     const button=action('',()=>tend(index),'plot');
-    button.innerHTML=icon(sprite)+'<span>'+label+'</span>';
-    button.setAttribute('aria-label','Ô '+(index+1)+': '+label);
+    button.innerHTML=icon(sprite??plot.crop)+'<span>'+name+label+'</span>';
+    button.setAttribute('aria-label','Ô '+(index+1)+': '+name+label);
     plots.append(button);
   });
-  paintIcons(plots);
+  paintIcons(content);
   content.append(action('Sang chợ',()=>openView('market'),'small'));
 }
+function growPlot(index,title,mode){
+  const plot=state.plots[index];
+  const [card]=pickCards('Nông trại',1);
+  askCard('Nông trại',card,mode,title,()=>{
+    plot.stage++;state.xp+=5;commit();
+    message((plot.stage===3?crops[plot.crop].name+' đã chín!':'Cây lớn thêm rồi!')+' +5 XP');
+    backFromGame();
+  },{onResult:firstTry=>{if(!firstTry)plot.perfect=false;}});
+}
 function tend(index){
-  const stage=state.plots[index];
-  if(stage===0){
-    if(!state.seeds){message('Hết hạt. Sang chợ để mua thêm.');return;}
-    state.seeds--;state.plots[index]=1;message('Đã gieo hạt!');
-  }else if(stage===1){
-    state.plots[index]=2;message('Đã tưới nước. Mầm vừa nhú!');
-  }else if(stage===2){
-    quiz('Chăm mầm cà rốt','Chọn nghĩa đúng: '+textOf(produce[0]),produce[0][2],produce.map(card=>card[2]),()=>{
-      state.plots[index]=3;state.xp+=5;commit();message('Cà rốt đã lớn! +5 XP');backFromGame();
-    });
-    return;
+  const plot=state.plots[index];
+  if(plot.stage===0){
+    if(!seedStock(selectedSeed)){message('Hết hạt. Sang chợ để mua thêm.');return;}
+    addSeed(selectedSeed,-1);
+    state.plots[index]={crop:selectedSeed,stage:1,perfect:true};
+    message('Đã gieo hạt '+crops[selectedSeed].name.toLowerCase()+'!');
+  }else if(plot.stage===1){
+    growPlot(index,'Tưới cây '+crops[plot.crop].name.toLowerCase(),'meaning');return;
+  }else if(plot.stage===2){
+    growPlot(index,'Chăm mầm '+crops[plot.crop].name.toLowerCase(),canSpeak()?'listen':'reverse');return;
   }else{
-    state.plots[index]=0;state.carrots++;state.harvested++;message('Đã thu hoạch 1 cà rốt.');
+    const crop=crops[plot.crop];
+    const answer=textOf(crop.card);
+    const others=shuffle(Object.values(crops).filter(item=>item!==crop)).slice(0,3).map(item=>textOf(item.card));
+    quiz('Thu hoạch '+crop.name.toLowerCase(),'Gọi tên nông sản này bằng '+languageName(state.language)+': '+crop.name,answer,[answer,...others],()=>{
+      const amount=plot.perfect?2:1;
+      addCrop(plot.crop,amount);state.harvested++;state.xp+=5;
+      state.plots[index]={crop:null,stage:0,perfect:true};
+      commit();message('Đã thu hoạch '+amount+' '+crop.name.toLowerCase()+(amount>1?' · thưởng gấp đôi!':'')+' +5 XP');
+      backFromGame();
+    },'',{card:{topic:'Nông trại',card:lessons['Nông trại'].find(card=>card[0]===crop.card[0])},foreign:true,sayAnswer:true,
+      onResult:firstTry=>{if(!firstTry)plot.perfect=false;}});
+    return;
   }
   commit();farmView();content.querySelectorAll('.plot')[index].focus();
 }
 function marketView(){
-  panel('Chợ làng','Chị Nhi · “Đem cà rốt mới hái qua đây, chị mua cho!”','seller');
+  panel('Chợ làng','Chị Nhi · “Đem rau củ mới hái qua đây, chị mua cho!”','seller');
   const trade=group('trade');
-  const buy=action('Mua hạt · 3 xu',()=>{
-    if(state.coins<3)return;
-    state.coins-=3;state.seeds++;commit();marketView();content.querySelector('.trade button').focus();message('Đã mua 1 hạt giống.');
-  });
-  const sell=action('Bán cà rốt · 7 xu',()=>{
-    if(!state.carrots)return;
-    state.carrots--;state.sold++;state.coins+=7;commit();marketView();content.querySelectorAll('.trade button')[1].focus();message('Đã bán 1 cà rốt.');
-  });
-  buy.disabled=state.coins<3;sell.disabled=!state.carrots;trade.append(buy,sell);
+  for(const [id,crop] of Object.entries(crops)){
+    const buy=action('Mua hạt '+crop.name.toLowerCase()+' · '+crop.seed+' xu',()=>{
+      if(state.coins<crop.seed)return;
+      state.coins-=crop.seed;addSeed(id,1);commit();marketView();
+      content.querySelector('[data-buy="'+id+'"]').focus();message('Đã mua 1 hạt '+crop.name.toLowerCase()+'.');
+    });
+    const sell=action('Bán '+crop.name.toLowerCase()+' · '+crop.price+' xu',()=>{
+      if(!cropStock(id))return;
+      addCrop(id,-1);state.sold++;state.coins+=crop.price;commit();marketView();
+      content.querySelector('[data-sell="'+id+'"]').focus();message('Đã bán 1 '+crop.name.toLowerCase()+'.');
+    });
+    buy.dataset.buy=id;sell.dataset.sell=id;
+    buy.disabled=state.coins<crop.seed;sell.disabled=!cropStock(id);
+    trade.append(buy,sell);
+  }
   content.append(action('Tập hỏi giá',()=>{
     const cards=lessons['Giao tiếp'];
     quiz('Hỏi giá ở chợ','Chọn câu để hỏi “Cái này bao nhiêu tiền?”',textOf(cards[0]),cards.map(textOf),()=>{
@@ -195,8 +242,16 @@ function squareView(){
     state.festival=true;state.coins+=12;commit();squareView();content.querySelector('h2').focus();message('Hoàn thành chương 1 · +12 xu');
   }));
 }
-function quiz(title,prompt,answer,options,onContinue,explanation=''){
+/* opts: card {topic,card} để ghi ôn tập; speak/autoplay/hideText cho nút loa;
+   foreign khi đáp án là ngoại ngữ; sayAnswer đọc đáp án khi trả lời đúng; onResult(đúng ngay lần đầu). */
+function quiz(title,prompt,answer,options,onContinue,explanation='',opts={}){
   subPanel(title,prompt);
+  if(opts.speak&&canSpeak()){
+    const row=group('listen-row');
+    row.append(speakButton(opts.speak,state.language,opts.hideText?'Nghe lại':'Nghe',opts.hideText));
+    if(opts.autoplay)setTimeout(()=>speak(opts.speak),250);
+  }
+  let missed=false;
   const choices=group('choices');
   const feedback=group('feedback');feedback.setAttribute('role','status');
   const advance=action('Tiếp tục →',()=>{
@@ -205,13 +260,18 @@ function quiz(title,prompt,answer,options,onContinue,explanation=''){
   },'action wide');advance.hidden=true;
   let solved=false;
   for(const option of shuffle(options)){
-    choices.append(action(option,()=>{
+    const choice=action(option,()=>{
       if(solved)return;
-      if(option!==answer){feedback.textContent='Thử lại nhé.';return;}
+      if(option!==answer){missed=true;feedback.textContent='Thử lại nhé.';choice.disabled=true;return;}
       solved=true;feedback.textContent=explanation?'✓ '+explanation:'✓ Chính xác!';
       for(const button of choices.children){button.disabled=true;if(button.textContent===answer)button.style.opacity='1';}
+      if(opts.card?.card)srsRecord(opts.card.topic,opts.card.card,!missed);
+      opts.onResult?.(!missed);
+      if(opts.sayAnswer)speak(answer);
       advance.hidden=false;advance.focus();
-    },'choice'));
+    },'choice');
+    if(opts.foreign)choice.lang=state.language;
+    choices.append(choice);
   }
   content.append(advance);
 }
@@ -220,19 +280,19 @@ function practice(name, useScenarios=false, activity=null){
   const set=useScenarios?scenarios[name]:cards;
   const indices=useScenarios?activity?.scenarios:activity?.cards;
   const pool=indices?indices.map(index=>set[index]):set;
-  const order=shuffle(pool).slice(0,questionsPerRound);
+  // Thẻ từ được chọn theo lịch ôn tập: từ đến hạn và từ mới được hỏi trước.
+  const order=useScenarios?shuffle(pool).slice(0,questionsPerRound):pickCards(name,questionsPerRound,indices);
   let index=0;
   function renderRound(){
     const title=(activity?.title??name)+' · '+(index+1)+'/'+order.length;
     if(useScenarios){
       const [prompt,...cardIndices]=order[index];
       const replies=cardIndices.map(cardIndex=>textOf(cards[cardIndex]));
-      quiz(title,prompt,replies[0],replies,advance,replies[0]+' — '+cards[cardIndices[0]][2]);
+      quiz(title,prompt,replies[0],replies,advance,replies[0]+' — '+cards[cardIndices[0]][2],
+        {card:{topic:name,card:cards[cardIndices[0]]},foreign:true,sayAnswer:true});
       return;
     }
-    const card=order[index];
-    const alternatives=shuffle(cards.filter(candidate=>candidate!==card)).slice(0,3);
-    quiz(title,'Chọn nghĩa đúng: '+textOf(card),card[2],[card,...alternatives].map(item=>item[2]),advance);
+    askCard(name,order[index],['meaning','meaning','listen','meaning','reverse'][index%5],title,advance);
   }
   function advance(){
     index++;
@@ -261,6 +321,8 @@ function studyView(){
   if(scenarios[topic]){
     controls.append(action(topic==='Giao tiếp'?'Luyện hội thoại':'Luyện tình huống',()=>practice(topic,true),'small'));
   }
+  if(canSpeak())controls.append(action('Luyện nghe',()=>drillCards(topic,'listen',null,'Luyện nghe · '+topic),'small'));
+  if(Recognition)controls.append(action('Phát âm',()=>speakPractice(topic,null,'Phát âm · '+topic),'small'));
   const cards=lessons[topic];
   const offset=cardPage*cardsPerPage;
   const pageCards=cards.slice(offset,offset+cardsPerPage);
@@ -269,9 +331,11 @@ function studyView(){
     const item=document.createElement('li');
     const term=document.createElement('strong');
     term.lang=state.language;term.textContent=textOf(card);
-    item.append(term,' — '+card[2]);list.append(item);
+    const box=srsOf(topic,card)?.box;
+    item.append(term,' — '+card[2]+(box>=masteredBox?' ✓':''));list.append(item);
   }
   content.append(list);
+  addSpeakButtons(list);
   const paging=group('study-pager');
   const pagerLabel=document.createElement('span');
   pagerLabel.textContent=(offset+1)+'–'+(offset+pageCards.length)+' / '+cards.length;
@@ -320,9 +384,12 @@ function roomTopicView(){
     list.append(item);
   }
   content.append(list);
+  addSpeakButtons(list);
   const buttons=group('study-actions');
   buttons.append(action('Luyện 5 câu',()=>practice(house.subject,false,activity)));
   if(activity.scenarios)buttons.append(action('Luyện tình huống',()=>practice(house.subject,true,activity),'small'));
+  if(canSpeak())buttons.append(action('Luyện nghe',()=>drillCards(house.subject,'listen',activity.cards,'Luyện nghe · '+activity.title),'small'));
+  if(Recognition)buttons.append(action('Phát âm',()=>speakPractice(house.subject,activity.cards,'Phát âm · '+activity.title),'small'));
 }
 
 document.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>{
