@@ -67,14 +67,15 @@ const pathStages=[
     {id:'B2-4',title:'Từ vựng B2 đời sống',can:'Mở rộng vốn từ B2 về làng quê, nấu ăn và việc thường ngày.',deck:'Từ vựng thông thường',indices:[0,1,2,3,10,11,12,13]}
   ]}
 ];
-const pathUnits=pathStages.flatMap(stage=>stage.units.map(unit=>({...unit,stage})));
-/* Bài tự soạn được đăng ký thành bộ thẻ riêng để dùng chung lịch ôn tập. */
-for(const unit of pathUnits){
+/* Bài tự soạn được đăng ký thành bộ thẻ riêng để dùng chung lịch ôn tập.
+   Gắn vào bài gốc trước khi sao ra pathUnits để màn Ôn tập (đọc pathStages) cũng thấy. */
+for(const unit of pathStages.flatMap(stage=>stage.units)){
   if(unit.cards){
     lessons[unit.id]=unit.cards;
     unit.deck=unit.id;
     unit.indices=unit.cards.map((_,index)=>index);
   }
 }
+const pathUnits=pathStages.flatMap(stage=>stage.units.map(unit=>({...unit,stage})));
 const isPathDeck=name=>/^[AB][12]-\d$/.test(name);
 const passMark=6,testLength=8;
