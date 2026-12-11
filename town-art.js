@@ -1,31 +1,8 @@
-/* Pixel sprites are laid out in row-major order in two transparent WebP atlases. */
-const townProps=new Image();
-const townPeople=new Image();
-const propTiles={school:0,clinic:1,barn:2,stop:3,taxi:4,pickup:5,ambulance:6,bus:7};
-const animalTiles={cow:8,hen:9,sheep:10,duck:11};
-let townArtRevision=0;
-for(const [image,path] of [[townProps,'assets/town-props.webp'],[townPeople,'assets/town-people.webp']]){
-  image.onload=()=>{townArtRevision++;if(typeof renderLandscape==='function')renderLandscape();};
-  image.src=path;
-}
-const terrainTones=[
-  {x:12,y:254,range:100,colors:['#80995D','#A6AE6D','#C0BD85','#CFCA8F']},
-  {x:218,y:112,range:105,colors:['#96946E','#A8AA82','#BCB48B','#C9BB91']},
-  {x:387,y:46,range:84,colors:['#82A38E','#9CB9A4','#B3C6AA','#C6D1B2']},
-  {x:421,y:209,range:103,colors:['#8CA28E','#9DB19E','#B6C4A2','#C4CDA8']},
-  {x:102,y:-58,range:110,colors:['#A1A574','#ADB68A','#BAC59B','#D0D2A8']}
-];
-function regionGrass(x,y,tone,fallback){
-  let near=null,weight=0;
-  for(const zone of terrainTones){
-    const influence=1-Math.hypot(x-zone.x,y-zone.y)/zone.range;
-    if(influence>weight){near=zone;weight=influence;}
-  }
-  if(!near)return fallback;
-  return artMix(fallback,near.colors[tone],Math.floor(weight*5)/5);
-}
+/* Công trình, xe và vật nuôi của thị trấn được vẽ bằng pixel-kit.js. */
+const townArtRevision=1;
 function drawTownProp(ctx,key,x,y,w,h){
-  return drawAtlasSprite(ctx,townProps,4,propTiles[key],x,y,w,h);
+  if(['taxi','pickup','ambulance','bus'].includes(key))return kitVehicle(ctx,key,w,h);
+  return paintKitSprite(key,ctx,x,y,w,h);
 }
 function paintTownFence(r,x,y,length,color='#79554F'){
   r(x,y+2,length,3,'#805E52');r(x,y+2,length,1,'#CFAD81');
@@ -106,12 +83,7 @@ function drawLivestock(canvas,type,flip=false){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.save();
   if(flip){ctx.translate(canvas.width,0);ctx.scale(-1,1);}
-  if(!drawAtlasSprite(ctx,townPeople,4,animalTiles[type],canvas.width/2,canvas.height,canvas.width,canvas.height)){
-    const {box:r}=pixelPainter(canvas);
-    const color=type==='cow'?'#B89572':type==='duck'?'#759370':'#F0D8B5';
-    r(8,13,24,15,'#684E58');r(9,14,22,12,color);r(23,9,12,13,color);
-    r(28,12,2,2,'#513D50');r(12,26,3,4,'#7F5860');r(25,26,3,4,'#7F5860');
-  }
+  kitAnimal(ctx,type,canvas.width,canvas.height);
   ctx.restore();
 }
 const townVehicles=[

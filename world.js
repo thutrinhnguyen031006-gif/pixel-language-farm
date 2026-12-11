@@ -10,8 +10,14 @@ const villagePlaces={
   ...schoolHouses,
   ...townPlaces
 };
-const playerAvatarIds=['mam','mi','binh','an','lan','khoi'];
-if(!playerAvatarIds.includes(state.avatar))state.avatar='mam';
+/* Bản lưu cũ chọn một trong sáu nhân vật; chuyển sang tủ đồ phối lớp. */
+if(!state.look||!decodeLook(encodeLook(state.look))){
+  state.look={...(legacyAvatars[state.avatar]??defaultLook)};
+}
+state.look={...defaultLook,...state.look};
+state.owned=state.owned??[];
+function playerLook(){return state.look;}
+function playerName(){return (state.look.name||'Bạn').slice(0,14);}
 const worldCanvas=find('map');
 const viewport=find('world-viewport');
 const plane=find('world-plane');
@@ -70,16 +76,23 @@ function setActorPosition(actor,x,y){
   if(actor.left===left&&actor.top===top)return;
   actor.left=left;actor.top=top;
   actor.sprite.style.left=left+'px';actor.sprite.style.top=top+'px';
-  actor.sprite.style.zIndex=top;
+  // Nhân vật luôn nằm trên nhãn địa điểm (nhãn ở lớp 1–3).
+  actor.sprite.style.zIndex=1000+top;
   if(actor.label){
-    actor.label.style.left=left+'px';actor.label.style.top=(top-chibiHeight)+'px';actor.label.style.zIndex=top;
+    actor.label.style.left=left+'px';actor.label.style.top=(top-chibiHeight)+'px';actor.label.style.zIndex=1000+top;
   }
 }
 const petActor=addActor(null,true);
-const playerActor=addActor(avatarStyles[state.avatar].name);
+const playerActor=addActor(playerName());
 playerActor.label.classList.add('hero-name');
+/* Chạm biển tên: nhân vật tự đi tới cửa rồi tự vào. */
+function walkToPlace(id){
+  if(dialog.open)dialog.close();
+  if(roomId)leaveStudyHouse();
+  goTo(...villagePlaces[id].entry,id);
+}
 for(const [id,house] of Object.entries({...schoolHouses,...townPlaces})){
-  const button=action(house.name,()=>visitPlace(id),'marker school-marker');
+  const button=action(house.name,()=>walkToPlace(id),'marker school-marker');
   button.dataset.place=id;
   button.style.setProperty('--house-swatch',house.roof??'#B58F69');
   find('house-markers').append(button);
@@ -94,11 +107,11 @@ function directionOf(dx,dy){
   return Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
 }
 function drawActors(){
-  const pose=state.avatar+player.direction+player.frame;
+  const pose=encodeLook(state.look)+player.direction+player.frame;
   if(pose!==lastVisiblePose){
     lastVisiblePose=pose;
-    personSprite(playerActor.sprite,avatarStyles[state.avatar],player.direction,player.frame);
-    playerActor.label.textContent=avatarStyles[state.avatar].name;
+    personSprite(playerActor.sprite,playerLook(),player.direction,player.frame);
+    playerActor.label.textContent=playerName();
   }
   const petPose=kitten.direction+player.frame;
   if(petPose!==lastCatPose){lastCatPose=petPose;catSprite(petActor.sprite,kitten.direction,player.frame);}
@@ -191,6 +204,7 @@ function goTo(x,y,place=null){
 }
 function visitPlace(place){
   stopRoute();
+  doorLatch=place;
   if(allVillageRooms[place])enterStudyHouse(place);
   else openView(place);
 }
@@ -243,12 +257,50 @@ function followPlayer(dt){
   kitten.direction=directionOf(dx,dy);
   kitten.x+=dx*step/distance;kitten.y+=dy*step/distance;
 }
+/* Tự vào địa điểm khi nhân vật bước tới cửa (đi bằng phím hoặc nút mũi tên).
+   Phải rời khỏi cửa một đoạn thì mới tự vào lại, để vừa ra khỏi nhà không bị kéo vào ngay. */
+const doorRadius=9;
+let doorLatch=null;
+function nearestDoor(){
+  let best=null,distance=Infinity;
+  for(const [id,place] of Object.entries(villagePlaces)){
+    const d=Math.hypot(player.x-place.entry[0],player.y-place.entry[1]);
+    if(d<distance){best=id;distance=d;}
+  }
+  return [best,distance];
+}
+function checkDoors(){
+  if(dialog.open)return;
+  if(roomId){
+    // Trong nhà: bước tới bàn thì mở bài, bước xuống cửa thì ra làng.
+    const house=allVillageRooms[roomId];
+    const spots=house.topics.map((_,index)=>['desk'+index,studySpots[index][0],studySpots[index][1]+2]);
+    spots.push(['exit',162,213]);
+    let hit=null;
+    for(const [id,x,y] of spots)if(Math.hypot(player.x-x,player.y-y)<=8)hit=id;
+    if(doorLatch&&doorLatch!==hit)doorLatch=null;
+    if(hit&&!doorLatch&&playerMoving&&!path.length){
+      doorLatch=hit;clearDirections();
+      if(hit==='exit')leaveStudyHouse();
+      else{roomTopicIndex=Number(hit.slice(4));openView(civicRooms[roomId]?'civicTopic':'roomTopic');}
+    }
+    return;
+  }
+  const [id,distance]=nearestDoor();
+  if(doorLatch&&(doorLatch!==id||distance>doorRadius+10))doorLatch=null;
+  if(!doorLatch&&distance<=doorRadius&&playerMoving&&!path.length){
+    doorLatch=id;
+    clearDirections();
+    visitPlace(id);
+  }
+}
 function updateWorld(now){
   const dt=previousFrame?Math.min(.04,(now-previousFrame)/1000):0;
   previousFrame=now;
   if(!dialog.open){
     playerMoving=walk(dt);
     followPlayer(dt);
+    checkDoors();
   }else playerMoving=false;
   elapsedWalk=playerMoving?elapsedWalk+dt:0;
   player.frame=playerMoving?Math.floor(elapsedWalk*11)%4:0;
@@ -327,22 +379,73 @@ function travelView(){
     },'small'));
   }
 }
+/* Tủ đồ kiểu Avatar: phối từng lớp, một số món mua bằng xu. */
+let wardrobeTab='hairStyle';
 function avatarView(){
-  panel('Chọn nhân vật','Chọn diện mạo cho nhân vật của mày.');
-  const choices=group('avatar-grid');
-  for(const id of playerAvatarIds){
-    const look=avatarStyles[id];
-    const card=action(look.name,()=>{
-      state.avatar=id;commit();
-      for(const button of choices.children)button.setAttribute('aria-pressed',String(button===card));
-      message('Đã chọn '+look.name);
-    },'choice avatar-option');
-    card.setAttribute('aria-pressed',String(state.avatar===id));
+  panel('Tủ đồ','Phối tóc, áo, quần và mũ cho nhân vật. Món có giá mua một lần là dùng mãi.');
+  const stageRow=group('wardrobe-stage');
+  const preview=document.createElement('div');preview.className='wardrobe-preview';
+  for(const direction of ['down','right','up']){
     const sprite=document.createElement('canvas');
     sprite.width=chibiWidth;sprite.height=chibiHeight;sprite.setAttribute('aria-hidden','true');
-    personSprite(sprite,look);
-    card.prepend(sprite);choices.append(card);
+    personSprite(sprite,state.look,direction);
+    preview.append(sprite);
   }
+  const nameField=document.createElement('label');nameField.className='wardrobe-name';
+  nameField.textContent='Tên nhân vật';
+  const input=document.createElement('input');
+  input.maxLength=14;input.value=state.look.name??'';input.autocomplete='off';
+  input.addEventListener('change',()=>{
+    const name=input.value.trim().slice(0,14);
+    state.look={...state.look,name:name||'Bạn'};commit();message('Đã đổi tên thành '+state.look.name);
+  });
+  nameField.append(input);
+  stageRow.append(preview,nameField);
+
+  const tabs=group('selectrow wardrobe-tabs');
+  const tabNames={hairStyle:'Tóc',hair:'Màu tóc',skin:'Da',top:'Áo',topColor:'Màu áo',bottom:'Quần váy',bottomColor:'Màu quần',hat:'Mũ'};
+  for(const [key,label] of Object.entries(tabNames)){
+    const button=action(label,()=>{wardrobeTab=key;avatarView();content.querySelector('.wardrobe-tabs [aria-pressed="true"]').focus();},'small');
+    button.setAttribute('aria-pressed',String(key===wardrobeTab));
+    tabs.append(button);
+  }
+  const list=group('wardrobe-items');
+  const colorKey={hair:'hairColor',skin:'skin',topColor:'clothColor',bottomColor:'clothColor'}[wardrobeTab];
+  const options=colorKey?wardrobe[colorKey].map(color=>[color,'']):Object.entries(wardrobe[wardrobeTab]);
+  for(const [value,label] of options){
+    const price=wardrobe.price[value]??0;
+    const owned=!price||state.owned.includes(value);
+    const button=action('',()=>wearItem(wardrobeTab,value,price),'choice wardrobe-item');
+    button.setAttribute('aria-pressed',String(state.look[wardrobeTab]===value));
+    if(colorKey){
+      button.classList.add('swatch');button.style.setProperty('--swatch',value);
+      button.setAttribute('aria-label','Màu '+value);
+    }else{
+      const sprite=document.createElement('canvas');
+      sprite.width=chibiWidth;sprite.height=chibiHeight;sprite.setAttribute('aria-hidden','true');
+      // Xem kiểu tóc thì bỏ mũ ra để thấy rõ tóc.
+      const hairOnly=wardrobeTab==='hairStyle'||wardrobeTab==='hairColor';
+      personSprite(sprite,{...state.look,...(hairOnly?{hat:'none'}:{}),[wardrobeTab]:value});
+      const text=document.createElement('span');
+      text.textContent=label+(owned?'':' · '+price+' xu');
+      button.append(sprite,text);
+    }
+    list.append(button);
+  }
+  const extras=group('study-actions');
+  const glasses=action(state.look.glasses?'Bỏ kính':'Đeo kính',()=>{state.look={...state.look,glasses:!state.look.glasses};commit();avatarView();},'small');
+  extras.append(glasses);
+}
+function wearItem(key,value,price){
+  if(price&&!state.owned.includes(value)){
+    if(state.coins<price){message('Cần '+price+' xu để mua món này.');return;}
+    state.coins-=price;state.owned.push(value);message('Đã mua và mặc thử!');
+  }
+  state.look={...state.look,[key]:value};
+  commit();
+  const scroll=content.parentElement.scrollTop;
+  avatarView();
+  content.parentElement.scrollTop=scroll;
 }
 function gardenView(){
   panel('Vườn hoa','Bà Mận thường đem hoa từ góc vườn này ra trang trí quầy hội chợ.');
@@ -422,6 +525,7 @@ function enterStudyHouse(id){
 function leaveStudyHouse(){
   if(!roomId)return;
   if(dialog.open)dialog.close();
+  doorLatch=Object.keys(villagePlaces).find(key=>villagePlaces[key].entry===villageReturn)??null;
   roomId=null;
   resetPosition(...villageReturn);
   showDistrictScene();

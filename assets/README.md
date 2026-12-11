@@ -1,20 +1,7 @@
-# Sprite làng ven suối
+# Tài nguyên
 
-`hamlet.webp` là bộ sprite riêng cho Làng Mầm. Mỗi ô là 112 × 112 px, điểm đặt sprite nằm giữa cạnh dưới. Bốn cột, ba hàng.
+Nhà, cây, xe, vật nuôi và nội thất không còn dùng ảnh sprite. Tất cả được vẽ bằng `pixel-kit.js` theo cùng một bộ quy tắc: viền tối 1 px, mỗi vật liệu một màu nền, một màu sáng và một màu tối, ánh sáng từ trên bên trái. Nhân vật được vẽ trong `characters.js` với cùng kiểu viền.
 
-1. Sồi, cây hoa, liễu, thông.
-2. Nhà Từ vựng, Nhà Giao tiếp, Nhà Marketing, Nhà Kế toán – Kiểm toán.
-3. Nhà bà, kho hàng, quầy chợ, giếng làng.
+## Font
 
-Bộ sprite được tạo cho dự án và đóng gói từ ảnh gốc trong suốt. Nguồn tham khảo về cách chia cụm lá và phối vật liệu là [bảng Pixel Art Games trên Pinterest](https://pin.it/2rHuLyu8E). Đường, nước, hoa, đá và ánh sáng được vẽ bằng Canvas.
-
-`furniture.webp` có ba cột và hai hàng với cùng kích thước mỗi ô. Hàng đầu là bàn đọc sách, bàn trà, bàn thiết kế. Hàng cuối là bàn kế toán, tủ sách và chậu hoa.
-
-## Thị trấn mở rộng
-
-Hai atlas mới có ô 112 × 112 px, bốn cột, sprite căn giữa dưới.
-
-- `town-props.webp`: trường, bệnh viện, chuồng, bến xe. Hàng dưới gồm taxi, xe tải chở cỏ, xe cấp cứu và xe buýt.
-- `town-people.webp`: bà Mận, chị Nhi, anh Tín, chú Lâm. Hàng giữa là y tá Vy, cô Hà, chị Thảo và Bé Bắp. Hàng cuối là bò, gà, cừu và vịt.
-
-Bộ sprite được tạo riêng cho thị trấn Làng Mầm. Hai bảng hình tham khảo được dùng để tham khảo nhịp cảnh và cách làm nhân vật. [Cảnh đông người](https://pin.it/5KA0QOwFy) · [Chi tiết nhân vật](https://pin.it/6Fc3xZ7Rm)
+`fonts/super-pixel-vn.woff` là font Super Pixel của All Super Font (https://www.fontspace.com/super-pixel-font-f112028), giấy phép Freeware, Non-Commercial (chỉ dùng cá nhân, phi thương mại). Font gốc không có các chữ tiếng Việt như ă, ơ, ư, ạ, ầ. Bản trong thư mục này đã được thêm 100 chữ tiếng Việt bằng cách ghép dấu pixel lên chữ gốc. Nếu muốn dùng game cho mục đích thương mại, cần mua giấy phép thương mại của font.
