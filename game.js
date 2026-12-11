@@ -5,16 +5,9 @@ const saveKey='lang-mam-v1';
 let state={coins:12,seeds:2,carrots:0,plots:[0,0,0,0],harvested:0,sold:0,packed:false,checked:false,festival:false,language:'en',periodMode:'auto',avatar:'mam',xp:0};
 try {const saved=JSON.parse(localStorage.getItem(saveKey));if(saved) state={...state,...saved};} catch {}
 prepareTownProgress();
-prepareGardenProgress();
-function prepareGardenProgress(){
-  // Bản lưu cũ ghi mỗi ô đất là một số (giai đoạn của cà rốt).
-  state.plots=state.plots.map(plot=>typeof plot==='number'?{crop:plot?'carrot':null,stage:plot,perfect:true}:plot);
-  const empty=Object.fromEntries(Object.keys(crops).filter(id=>id!=='carrot').map(id=>[id,0]));
-  state.seedBag={...empty,...state.seedBag};
-  state.crops={...empty,...state.crops};
-  state.srs=state.srs??{};
-  state.study={right:0,wrong:0,streak:0,lastDay:'',...state.study};
-}
+state.srs=state.srs??{};
+state.study={right:0,wrong:0,streak:0,lastDay:'',...state.study};
+state.path=state.path??{};
 const find=id=>document.getElementById(id);
 const dialog=find('dialog');
 const content=find('content');
@@ -43,8 +36,10 @@ function commit() {
 }
 function renderHud(){
   find('chapter').textContent=state.town.story===3?'CHƯƠNG 2 · CHUYẾN XE ĐẦU TIÊN':state.festival?'HỘI CHỢ ĐÃ MỞ':'CHƯƠNG 1 · VỀ LÀNG';
+  // farm.js nạp sau game.js; trước đó chỉ hiện số xu.
+  const ready=typeof playerLevel==='function'&&state.barn;
   find('counters').innerHTML=[
-    ['coin',state.coins,'xu'],['seed',totalSeeds(),'hạt giống'],['carrot',totalCrops(),'nông sản']
+    ['coin',state.coins,'xu'],...(ready?[['sprout','Cấp '+playerLevel(),'cấp độ'],['crate',barnTotal(),'món trong kho']]:[])
   ].map(([type,value,label])=>'<span class="counter" aria-label="'+value+' '+label+'">'+icon(type)+value+'</span>').join('');
   paintIcons(find('counters'));
 }
@@ -69,6 +64,7 @@ function questsView(){
   content.append(heading);
   const [description,place]=townStoryStep();
   content.append(action(description+' →',()=>travelTownTo(place),'small'));
+  content.append(action('Mở bản đồ làng',()=>openView('travel'),'small'));
 }
 function panel(title,description='',character=''){
   const portrait=character?'<canvas width="'+chibiWidth+'" height="'+chibiHeight+'" data-icon="'+character+'" aria-hidden="true"></canvas>':'';
@@ -86,7 +82,7 @@ function openView(place) {
   drawView();
 }
 function drawView(){
-  const renderers={review:reviewView,home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView,houses:housesView,roomTopic:roomTopicView,friends:friendsView,ranch:ranchView,transport:transportView,townNpc:townNpcView,civicTopic:civicTopicView,townDuo:townDuoView};
+  const renderers={path:pathView,pathUnit:pathUnitView,factories:factoriesView,barn:barnView,orders:ordersView,review:reviewView,home:homeView,farm:farmView,market:marketView,warehouse:warehouseView,square:squareView,study:studyView,quests:questsView,travel:travelView,avatars:avatarView,garden:gardenView,dock:dockView,houses:housesView,roomTopic:roomTopicView,friends:friendsView,ranch:ranchView,transport:transportView,townNpc:townNpcView,civicTopic:civicTopicView,townDuo:townDuoView};
   renderers[view]();
   if(!roomId&&villagePlaces[view]) addLocationScene(view);
   content.querySelector('h2').focus();
@@ -101,99 +97,6 @@ function subPanel(title,description){
 function homeView(){
   panel('Nhà bà Mận',state.festival?'“Quầy hàng sáng đèn rồi! Bà tự hào về cháu.”':'“Về đúng lúc rồi! Bà để sẵn hai gói hạt giống. Bán được mẻ cà rốt đầu tiên thì mình sẽ có thêm tiền chuẩn bị quầy.”','grandma');
   content.append(action('Ra vườn →',()=>openView('farm')),action('Trò chuyện với bà',()=>talkTownNpc('grandma'),'small'));
-}
-let selectedSeed='carrot';
-function farmView(){
-  panel('Vườn của bạn','Gieo hạt, rồi trả lời đúng câu hỏi '+languageName(state.language)+' để tưới, chăm và thu hoạch. Đúng ngay lần đầu cả ba bước thì được thu gấp đôi.');
-  if(!seedStock(selectedSeed))selectedSeed=Object.keys(crops).find(id=>seedStock(id))??selectedSeed;
-  const picker=group('selectrow seed-picker');
-  picker.setAttribute('aria-label','Chọn hạt để gieo');
-  for(const [id,crop] of Object.entries(crops)){
-    if(!seedStock(id)&&id!==selectedSeed)continue;
-    const button=action('',()=>{selectedSeed=id;farmView();content.querySelector('.seed-picker [aria-pressed="true"]').focus();},'small');
-    button.innerHTML=icon(id==='carrot'?'carrot':id)+'<span>'+crop.name+' × '+seedStock(id)+'</span>';
-    button.setAttribute('aria-pressed',String(id===selectedSeed));
-    picker.append(button);
-  }
-  const plots=group('plots');
-  const stages=[['soil','Gieo hạt'],['seed','Tưới cây'],['sprout','Chăm mầm'],[null,'Thu hoạch']];
-  state.plots.forEach((plot,index)=>{
-    const [sprite,label]=stages[plot.stage];
-    const name=plot.crop?crops[plot.crop].name+' · ':'';
-    const button=action('',()=>tend(index),'plot');
-    button.innerHTML=icon(sprite??plot.crop)+'<span>'+name+label+'</span>';
-    button.setAttribute('aria-label','Ô '+(index+1)+': '+name+label);
-    plots.append(button);
-  });
-  paintIcons(content);
-  content.append(action('Sang chợ',()=>openView('market'),'small'));
-}
-function growPlot(index,title,mode){
-  const plot=state.plots[index];
-  const [card]=pickCards('Nông trại',1);
-  askCard('Nông trại',card,mode,title,()=>{
-    plot.stage++;state.xp+=5;commit();
-    message((plot.stage===3?crops[plot.crop].name+' đã chín!':'Cây lớn thêm rồi!')+' +5 XP');
-    backFromGame();
-  },{onResult:firstTry=>{if(!firstTry)plot.perfect=false;}});
-}
-function tend(index){
-  const plot=state.plots[index];
-  if(plot.stage===0){
-    if(!seedStock(selectedSeed)){message('Hết hạt. Sang chợ để mua thêm.');return;}
-    addSeed(selectedSeed,-1);
-    state.plots[index]={crop:selectedSeed,stage:1,perfect:true};
-    message('Đã gieo hạt '+crops[selectedSeed].name.toLowerCase()+'!');
-  }else if(plot.stage===1){
-    growPlot(index,'Tưới cây '+crops[plot.crop].name.toLowerCase(),'meaning');return;
-  }else if(plot.stage===2){
-    growPlot(index,'Chăm mầm '+crops[plot.crop].name.toLowerCase(),canSpeak()?'listen':'reverse');return;
-  }else{
-    const crop=crops[plot.crop];
-    const answer=textOf(crop.card);
-    const others=shuffle(Object.values(crops).filter(item=>item!==crop)).slice(0,3).map(item=>textOf(item.card));
-    quiz('Thu hoạch '+crop.name.toLowerCase(),'Gọi tên nông sản này bằng '+languageName(state.language)+': '+crop.name,answer,[answer,...others],()=>{
-      const amount=plot.perfect?2:1;
-      addCrop(plot.crop,amount);state.harvested++;state.xp+=5;
-      state.plots[index]={crop:null,stage:0,perfect:true};
-      commit();message('Đã thu hoạch '+amount+' '+crop.name.toLowerCase()+(amount>1?' · thưởng gấp đôi!':'')+' +5 XP');
-      backFromGame();
-    },'',{card:{topic:'Nông trại',card:lessons['Nông trại'].find(card=>card[0]===crop.card[0])},foreign:true,sayAnswer:true,
-      onResult:firstTry=>{if(!firstTry)plot.perfect=false;}});
-    return;
-  }
-  commit();farmView();content.querySelectorAll('.plot')[index].focus();
-}
-function marketView(){
-  panel('Chợ làng','Chị Nhi · “Đem rau củ mới hái qua đây, chị mua cho!”','seller');
-  const trade=group('trade');
-  for(const [id,crop] of Object.entries(crops)){
-    const buy=action('Mua hạt '+crop.name.toLowerCase()+' · '+crop.seed+' xu',()=>{
-      if(state.coins<crop.seed)return;
-      state.coins-=crop.seed;addSeed(id,1);commit();marketView();
-      content.querySelector('[data-buy="'+id+'"]').focus();message('Đã mua 1 hạt '+crop.name.toLowerCase()+'.');
-    });
-    const sell=action('Bán '+crop.name.toLowerCase()+' · '+crop.price+' xu',()=>{
-      if(!cropStock(id))return;
-      addCrop(id,-1);state.sold++;state.coins+=crop.price;commit();marketView();
-      content.querySelector('[data-sell="'+id+'"]').focus();message('Đã bán 1 '+crop.name.toLowerCase()+'.');
-    });
-    buy.dataset.buy=id;sell.dataset.sell=id;
-    buy.disabled=state.coins<crop.seed;sell.disabled=!cropStock(id);
-    trade.append(buy,sell);
-  }
-  content.append(action('Tập hỏi giá',()=>{
-    const cards=lessons['Giao tiếp'];
-    quiz('Hỏi giá ở chợ','Chọn câu để hỏi “Cái này bao nhiêu tiền?”',textOf(cards[0]),cards.map(textOf),()=>{
-      state.xp+=5;commit();message('+5 XP');backFromGame();
-    });
-  },'small'));
-  const activities=group('study-actions');
-  activities.append(
-    action('Hội thoại ở chợ',()=>practice('Giao tiếp',true),'small'),
-    action('Marketing cho quầy',()=>practice('Marketing',true),'small')
-  );
-  townMarketGoods();
 }
 function warehouseView(){
   panel('Kho hàng','Anh Tín · “Giúp anh soạn đơn hoặc kiểm phiếu trước khi giao nhé.”','keeper');
@@ -308,7 +211,7 @@ function studyView(){
   const language=state.language==='ko'?'Tiếng Hàn':'Tiếng Anh';
   panel('Sổ học từ',language+' · '+state.xp+' XP');
   const tabs=group('selectrow');
-  for(const name of Object.keys(lessons)){
+  for(const name of Object.keys(lessons).filter(name=>!isPathDeck(name))){
     const button=action(name,()=>{
       topic=name;cardPage=0;
       studyView();
@@ -394,7 +297,7 @@ function roomTopicView(){
 
 document.querySelectorAll('[data-place]').forEach(button=>button.onclick=()=>{
   const place=button.dataset.place;
-  if(villagePlaces[place]&&button.closest('#world-plane')) visitPlace(place);
+  if(villagePlaces[place]&&button.closest('#world-plane')) walkToPlace(place);
   else openView(place);
 });
 find('back').onclick=backFromGame;

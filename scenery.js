@@ -1,58 +1,27 @@
-/* Làng Mầm's painted sprite atlas. Coordinates are documented in assets/README.md. */
-const sceneryAtlas = new Image();
-const scenerySprites = {
-  oak:0, blossom:1, willow:2, spruce:3,
-  vocabulary:4, conversation:5, marketing:6, accounting:7,
-  cottage:8, warehouse:9, market:10, well:11
-};
-const furnitureAtlas=new Image();
-const furnitureSprites={vocabulary:0,conversation:1,marketing:2,accounting:3,bookcase:4,potted:5};
-const sceneryCell=112;
-for(const [atlas,path] of [[sceneryAtlas,'assets/hamlet.webp'],[furnitureAtlas,'assets/furniture.webp']]){
-  atlas.onload=()=>{
-    if(typeof renderLandscape==='function')renderLandscape();
-  };
-  atlas.src=path;
-}
-function drawAtlasSprite(ctx,atlas,columns,index,x,base,width,height) {
-  if(!atlas.complete||!atlas.naturalWidth)return false;
-  ctx.save();
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(atlas,(index%columns)*sceneryCell,Math.floor(index/columns)*sceneryCell,
-    sceneryCell,sceneryCell,Math.round(x-width/2),Math.round(base-height),width,height);
-  ctx.restore();
-  return true;
-}
+/* Cây, nhà và nội thất được vẽ bằng pixel-kit.js theo cùng một phong cách
+   (không còn dùng ảnh webp vẽ tay vì lệch phong cách với nhân vật). */
 function drawScenerySprite(ctx,type,x,base,width,height) {
-  return drawAtlasSprite(ctx,sceneryAtlas,4,scenerySprites[type],x,base,width,height);
+  return paintKitSprite(type,ctx,x,base,width,height);
 }
 function drawFurniture(ctx,type,x,base,width,height) {
-  return drawAtlasSprite(ctx,furnitureAtlas,3,furnitureSprites[type],x,base,width,height);
+  return kitFurniture(ctx,type,x,base,width,height);
 }
 function artMix(a,b,weight) {
   const first=parseInt(a.slice(1),16),second=parseInt(b.slice(1),16);
   const channel=shift=>Math.round(((first>>shift)&255)*(1-weight)+((second>>shift)&255)*weight);
   return '#'+((channel(16)<<16)|(channel(8)<<8)|channel(0)).toString(16).padStart(6,'0');
 }
-function paintTurf(r,pick,width,height,colors) {
-  const earth='#9DB585';
-  const shade='#687E5E';
-  const light='#D2D09A';
-  const tones=[artMix(earth,shade,.18),earth,artMix(earth,light,.23),artMix(earth,light,.37)];
-  r(-worldOrigin.x,-worldOrigin.y,width,height,earth);
-  for(let iy=0;iy<height;iy+=3) {
-    for(let ix=0;ix<width;ix+=4) {
-      const moss=Math.sin(ix*.036+Math.sin(iy*.021)*2)+Math.cos(iy*.037+ix*.013);
-      const tone=Math.max(0,Math.min(3,1+Math.round(moss*.7)+(pick(6)===0?1:0)));
-      const x=ix-worldOrigin.x,y=iy-worldOrigin.y;
-      r(x,y,4,3,regionGrass(x,y,tone,tones[tone]));
-    }
+/* Cỏ phẳng, sáng, chia ô 16 px rất nhẹ và vài khóm cỏ thưa, kiểu bản đồ thị trấn pixel. */
+function paintTurf(r,pick,width,height) {
+  const grass='#8fcf6a',alt='#89c964',tuft='#6fb653',light='#b4e38a';
+  r(-worldOrigin.x,-worldOrigin.y,width,height,grass);
+  for(let iy=0;iy<height;iy+=16)for(let ix=0;ix<width;ix+=16){
+    if(((ix+iy)/16)%2===0)r(ix-worldOrigin.x,iy-worldOrigin.y,16,16,alt);
   }
-  for(let i=0;i<1480;i++) {
+  for(let i=0;i<420;i++){
     const x=pick(width)-worldOrigin.x,y=pick(height)-worldOrigin.y;
-    const tuft=pick(11)===0;
-    r(x,y,1+pick(3),1,pick(3)===0?light:tones[0]);
-    if(tuft){r(x+1,y-2,1,2,shade);r(x-1,y-1,1,2,tones[0]);r(x+2,y,2,1,light);}
+    r(x,y,1,2,tuft);r(x+2,y-1,1,3,tuft);r(x+1,y,1,1,light);
+    if(pick(5)===0){r(x+5,y+1,2,2,pick(2)?'#fff3a8':'#ffd0e0');}
   }
 }
 function textureSurface(ctx,r,pick,base,ink,light,kind,samples=900) {

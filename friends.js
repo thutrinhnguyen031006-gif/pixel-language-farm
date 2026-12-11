@@ -118,7 +118,7 @@ function useFriendChannel(current,channel) {
       setFriendStatus('Đang chơi cùng '+current.remote.name+'.');
       return;
     }
-    if(packet.type!=='position'||!current.remote||!playerAvatarIds.includes(packet.avatar)
+    if(packet.type!=='position'||!current.remote||!decodeLook(packet.look)
       ||!Object.hasOwn(vectors,packet.direction)
       ||!Number.isInteger(packet.frame)||packet.frame<0||packet.frame>3
       ||!Number.isFinite(packet.x)||!Number.isFinite(packet.y)||packet.x<townBounds.left||packet.x>townBounds.right||packet.y<townBounds.top||packet.y>townBounds.bottom
@@ -188,7 +188,7 @@ function syncFriendPosition(now) {
   if(channel?.readyState==='open'&&now-lastSync>=110){
     lastSync=now;
     const data=JSON.stringify({type:'position',x:Math.round(player.x),y:Math.round(player.y),
-      avatar:state.avatar,frame:player.frame,direction:player.direction,scene});
+      look:encodeLook(state.look),frame:player.frame,direction:player.direction,scene});
     if(data!==lastPositionSent&&channel.bufferedAmount<4000){channel.send(data);lastPositionSent=data;}
   }
   if(!remotePosition||remotePosition.scene!==scene){
@@ -196,10 +196,11 @@ function syncFriendPosition(now) {
     return;
   }
   if(!friendActor){friendActor=addActor(session.remote.name);friendActor.label.classList.add('friend-name');}
-  const {avatar,direction,frame,x,y}=remotePosition;
-  const pose=avatar+direction+frame;
+  const {look,direction,frame,x,y}=remotePosition;
+  const pose=look+direction+frame;
   if(pose!==friendActor.pose){
-    personSprite(friendActor.sprite,avatarStyles[avatar],direction,frame);
+    if(friendActor.lookCode!==look){friendActor.look=decodeLook(look);friendActor.lookCode=look;}
+    personSprite(friendActor.sprite,friendActor.look,direction,frame);
     friendActor.pose=pose;
   }
   friendActor.label.textContent=session.remote.name;

@@ -37,26 +37,6 @@ lessons['Nông trại'] = [
 ];
 lessonSources['Nông trại'] = 'Bộ từ vựng nông trại biên soạn bổ sung cho game, dùng trong vườn khi gieo, tưới và thu hoạch.';
 
-/* ---------- Cây trồng trong vườn ---------- */
-const crops = {
-  carrot: {name:'Cà rốt', card:['Carrot','당근','Cà rốt'], seed:3, price:7},
-  cabbage:{name:'Bắp cải', card:['Cabbage','양배추','Bắp cải'], seed:4, price:9},
-  corn:   {name:'Ngô', card:['Corn','옥수수','Ngô'], seed:5, price:11},
-  tomato: {name:'Cà chua', card:['Tomato','토마토','Cà chua'], seed:6, price:13},
-  pumpkin:{name:'Bí ngô', card:['Pumpkin','호박','Bí ngô'], seed:8, price:18}
-};
-/* Cà rốt dùng state.seeds và state.carrots có sẵn để không làm hỏng nhiệm vụ chương 1. */
-const seedStock = id => id === 'carrot' ? state.seeds : (state.seedBag[id] || 0);
-const cropStock = id => id === 'carrot' ? state.carrots : (state.crops[id] || 0);
-function addSeed(id, amount) {
-  if (id === 'carrot') state.seeds += amount; else state.seedBag[id] = (state.seedBag[id] || 0) + amount;
-}
-function addCrop(id, amount) {
-  if (id === 'carrot') state.carrots += amount; else state.crops[id] = (state.crops[id] || 0) + amount;
-}
-const totalSeeds = () => Object.keys(crops).reduce((sum, id) => sum + seedStock(id), 0);
-const totalCrops = () => Object.keys(crops).reduce((sum, id) => sum + cropStock(id), 0);
-
 /* ---------- Icon pixel cho cây trồng, loa và micro ---------- */
 const baseDrawIcon = drawIcon;
 function themeInk() {
@@ -312,9 +292,14 @@ function reviewView() {
   const heading = document.createElement('h3'); heading.textContent = 'Mức thuộc theo chủ đề';
   content.append(heading);
   const mastery = group('mastery');
-  for (const [name, cards] of Object.entries(lessons)) {
-    const seen = cards.filter(card => srsOf(name, card)).length;
-    const known = cards.filter(card => (srsOf(name, card)?.box ?? 0) >= masteredBox).length;
+  const decks = [
+    ...pathStages.map(stage => [stage.title, stage.units.flatMap(unit => unit.indices.map(index => [unit.deck, lessons[unit.deck][index]]))]),
+    ...Object.entries(lessons).filter(([name]) => !isPathDeck(name)).map(([name, cards]) => [name, cards.map(card => [name, card])])
+  ];
+  for (const [name, entries] of decks) {
+    const cards = entries;
+    const seen = cards.filter(([deck, card]) => srsOf(deck, card)).length;
+    const known = cards.filter(([deck, card]) => (srsOf(deck, card)?.box ?? 0) >= masteredBox).length;
     const row = document.createElement('div'); row.className = 'mastery-row';
     const label = document.createElement('span');
     label.textContent = name + ' · thuộc ' + known + ' · đã gặp ' + seen + ' / ' + cards.length;
