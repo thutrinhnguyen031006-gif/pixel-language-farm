@@ -10,14 +10,6 @@ const villagePlaces={
   ...schoolHouses,
   ...townPlaces
 };
-const avatarStyles={
-  mam:{name:'Mầm',hair:'#795367',shine:'#ad7894',skin:'#f0bc94',shirt:'#81b59c',detail:'#F8EAC6',pants:'#54517b',hat:'#e4af77'},
-  mi:{name:'Mi',hair:'#744861',shine:'#c177a3',skin:'#f3b78f',shirt:'#e79cbc',detail:'#FFDDEC',pants:'#65517c'},
-  binh:{name:'Bình',hair:'#42354e',shine:'#79617f',skin:'#c98b67',shirt:'#9fabe4',detail:'#A0E6EA',pants:'#4c425f',hat:'#91bbae'},
-  an:{name:'An',hair:'#724b46',shine:'#a37864',skin:'#de9d77',shirt:'#e7c781',detail:'#F8EAC6',pants:'#6f587f'},
-  lan:{name:'Lan',hair:'#423643',shine:'#8f5d79',skin:'#c58d73',shirt:'#bc829c',detail:'#f2c6aa',pants:'#484b67',hat:'#b282a5'},
-  khoi:{name:'Khôi',hair:'#48394f',shine:'#866274',skin:'#a97060',shirt:'#608ca0',detail:'#c2d1b7',pants:'#474a6e'}
-};
 const playerAvatarIds=['mam','mi','binh','an','lan','khoi'];
 if(!playerAvatarIds.includes(state.avatar))state.avatar='mam';
 const worldCanvas=find('map');
@@ -42,77 +34,6 @@ const heldButtons=new Map();
 const vectors={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
 const keyDirections={ArrowUp:'up',KeyW:'up',ArrowLeft:'left',KeyA:'left',ArrowDown:'down',KeyS:'down',ArrowRight:'right',KeyD:'right'};
 
-function personSprite(canvas,look,direction='down',frame=0){
-  const {ctx,box:r}=pixelPainter(canvas);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.save();ctx.scale(canvas.width/40,canvas.height/48);
-  const side=direction==='left'||direction==='right';
-  const back=direction==='up';
-  const mirror=direction==='left';
-  if(mirror){ctx.translate(40,0);ctx.scale(-1,1);}
-  const stride=frame===1?2:frame===3?-2:0;
-  const lift=stride?0:1;
-  const skinShade=artMix(look.skin,'#8D5060',.40);
-  const skinLight=artMix(look.skin,'#FFE5B9',.45);
-  const wool=artMix(look.shirt,'#433D5F',.25);
-  const seam=artMix(look.detail,'#FFE6B2',.30);
-  const hairDark=artMix(look.hair,'#352D43',.48);
-  const hairLight=artMix(look.hair,look.shine,.68);
-  const edge=avatarStroke;
-  r(8,44,24,3,'#523D5B44');r(10,43,19,1,'#523D5B44');
-  for(const [x,step] of [[13,stride],[22,-stride]]){
-    const y=37+step;
-    r(x,y,7,8,edge);r(x+1,y,5,6,look.pants);
-    r(x+2,y+1,2,4,artMix(look.pants,look.shine,.38));
-    r(x-1,y+6,8,3,'#473842');r(x,y+6,5,1,'#997367');
-  }
-  const base=27+lift;
-  r(12,base+1,17,12,edge);r(9,base+3,23,6,edge);
-  r(14,base+2,13,10,look.shirt);
-  r(14,base+3,2,8,wool);r(24,base+4,3,6,wool);
-  r(11,base+4,4,4,wool);r(27,base+4,4,4,look.shirt);
-  r(10,base+8,3,3,skinShade);r(28,base+8,3,3,look.skin);
-  r(11,base+8,2,1,skinLight);r(29,base+9,1,1,skinShade);
-  r(17,base+1,6,3,look.detail);r(19,base+2,2,2,seam);
-  r(17,base+6,7,4,look.detail);r(18,base+7,5,2,wool);
-  r(17,base+10,7,1,seam);r(16,base+11,10,1,'#806275');
-  for(const dx of [16,24]){r(dx,base+3,1,7,seam);r(dx,base+6,1,1,'#E9C37A');}
-  if(back){r(15,base+3,12,9,edge);r(16,base+4,10,7,look.hat||look.detail);r(18,base+6,6,1,seam);}
-  const offset=side?1:0;
-  const y=5+lift;
-  r(13+offset,y,14,2,edge);r(10+offset,y+2,20,3,edge);
-  r(8+offset,y+5,24,13,edge);r(10+offset,y+17,20,5,edge);
-  r(13+offset,y+22,14,3,edge);
-  r(12+offset,y+3,17,5,look.hair);r(10+offset,y+6,20,12,look.hair);
-  r(11+offset,y+8,5,7,hairDark);r(26+offset,y+8,4,8,hairDark);
-  r(14+offset,y+3,8,2,hairLight);r(12+offset,y+5,11,2,look.shine);r(25+offset,y+5,3,2,hairLight);
-  for(const [dx,dy,width] of [[12,7,6],[15,5,3],[19,7,5],[21,9,5],[13,11,3],[25,7,3]]){
-    r(dx+offset,y+dy,width,1,hairLight);
-  }
-  if(back){
-    r(11,y+15,18,5,look.hair);r(13,y+20,14,2,hairDark);
-    r(15,y+16,5,1,look.shine);r(22,y+14,6,1,hairLight);
-  }else{
-    r(13+offset,y+10,14,11,skinShade);r(12+offset,y+13,17,5,look.skin);
-    r(14+offset,y+10,12,9,look.skin);r(15+offset,y+20,9,2,look.skin);
-    r(16+offset,y+11,8,2,skinLight);
-    r(12+offset,y+14,2,4,skinShade);r(27+offset,y+14,2,3,skinLight);
-    const leftEye=side?17:15,rightEye=side?26:24;
-    for(const x of [leftEye,rightEye]){
-      r(x-1,y+12,4,1,hairDark);r(x,y+14,2,3,edge);r(x,y+14,1,1,'#FFF3D4');
-      r(x-1,y+18,3,1,'#D38480');
-    }
-    r(side?23:20,y+17,2,1,skinLight);r(19+offset,y+20,4,1,'#A86171');
-  }
-  if(look.hat){
-    r(12+offset,y-3,16,6,edge);r(14+offset,y-4,12,3,edge);
-    r(13+offset,y-2,14,5,look.hat);r(15+offset,y-3,9,2,look.hat);
-    r(15+offset,y-2,7,1,artMix(look.hat,'#FFE8B8',.5));
-    r(12+offset,y+1,17,2,artMix(look.hat,edge,.40));
-    r(8+offset,y+3,25,3,edge);r(9+offset,y+3,23,1,look.hat);
-  }
-  ctx.restore();
-}
 function catSprite(canvas,direction,frame){
   const {ctx,box:r}=pixelPainter(canvas);
   ctx.clearRect(0,0,20,14);
@@ -137,7 +58,7 @@ function catSprite(canvas,direction,frame){
 }
 function addActor(name,cat=false){
   const sprite=document.createElement('canvas');
-  sprite.width=cat?20:40;sprite.height=cat?14:48;sprite.className=cat?'actor cat':'actor';
+  sprite.width=cat?20:chibiWidth;sprite.height=cat?14:chibiHeight;sprite.className=cat?'actor cat':'actor';
   actorLayer.append(sprite);
   const label=name?document.createElement('span'):null;
   if(label){label.className='actor-name';label.textContent=name;actorLayer.append(label);}
@@ -151,7 +72,7 @@ function setActorPosition(actor,x,y){
   actor.sprite.style.left=left+'px';actor.sprite.style.top=top+'px';
   actor.sprite.style.zIndex=top;
   if(actor.label){
-    actor.label.style.left=left+'px';actor.label.style.top=(top-27)+'px';actor.label.style.zIndex=top;
+    actor.label.style.left=left+'px';actor.label.style.top=(top-chibiHeight)+'px';actor.label.style.zIndex=top;
   }
 }
 const petActor=addActor(null,true);
@@ -418,7 +339,7 @@ function avatarView(){
     },'choice avatar-option');
     card.setAttribute('aria-pressed',String(state.avatar===id));
     const sprite=document.createElement('canvas');
-    sprite.width=40;sprite.height=48;sprite.setAttribute('aria-hidden','true');
+    sprite.width=chibiWidth;sprite.height=chibiHeight;sprite.setAttribute('aria-hidden','true');
     personSprite(sprite,look);
     card.prepend(sprite);choices.append(card);
   }

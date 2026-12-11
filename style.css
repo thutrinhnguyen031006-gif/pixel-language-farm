@@ -97,7 +97,7 @@ dialog[open]::backdrop{animation:backdrop-in .2s ease-out both}
 .avatar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .avatar-option{display:grid;justify-items:center;gap:3px;text-align:center}
 .avatar-option[aria-pressed=true]{background:var(--selected);border-color:var(--strong-border)}
-.avatar-option canvas{width:48px;height:58px}
+.avatar-option canvas{width:48px;height:60px}
 .travel-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:700px){
   .world-hud{left:8px;right:8px;top:8px;gap:5px;flex-wrap:wrap}
@@ -167,7 +167,7 @@ dialog{border-radius:18px;box-shadow:0 8px 24px #1a132648;overscroll-behavior:co
 .location-scene{height:auto;aspect-ratio:150 / 76}
 
 /* Town traffic and conversation badges share the map's scale and depth. */
-.actor.town-person{width:23px;height:30px;transform:translate(-50%,calc(-100% - var(--bob,0px)))}
+.actor.town-person{width:24px;height:30px}
 .actor.town-vehicle{width:43px;height:28px}
 .actor.town-animal{width:20px;height:18px}
 :root[data-period="night"] .actor.town-person,
@@ -177,7 +177,7 @@ dialog{border-radius:18px;box-shadow:0 8px 24px #1a132648;overscroll-behavior:co
 .npc-hit:hover,.npc-hit:focus-visible,.npc-hit.is-speaking{background:#F7DDA8;color:#413347;z-index:3}
 .npc-hit.is-quiet:not(.is-speaking):not(:focus-visible):not(:hover){opacity:.16}
 .scene-transition{position:absolute;inset:0;z-index:4;pointer-events:none;background:#312744;opacity:0}
-.story-portrait{width:76px;height:auto;float:right;image-rendering:pixelated;margin:-5px 0 8px 8px}
+.story-portrait{width:72px;height:auto;float:right;image-rendering:pixelated;margin:-5px 0 8px 8px}
 .town-chat{display:grid;gap:8px;clear:both;margin:10px 0}
 .town-chat>div{max-width:92%;padding:8px 11px;border:1px solid var(--border);border-radius:12px;background:var(--seedbed)}
 .town-chat .chat-player{justify-self:end;background:var(--soft)}
@@ -193,4 +193,4 @@ dialog{border-radius:18px;box-shadow:0 8px 24px #1a132648;overscroll-behavior:co
   .world-hud .world-brand p{max-width:138px;overflow:hidden;text-overflow:ellipsis}
   .world-stage[data-scene]:not([data-scene="village"]) .world-tools [data-place="ranch"]{display:none}
 }
-.actor:not(.cat):not([class*="town-"]){width:23px;height:28px}
+.actor:not(.cat):not([class*="town-"]){width:24px;height:30px}

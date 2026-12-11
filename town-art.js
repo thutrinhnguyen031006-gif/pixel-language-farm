@@ -2,7 +2,7 @@
 const townProps=new Image();
 const townPeople=new Image();
 const propTiles={school:0,clinic:1,barn:2,stop:3,taxi:4,pickup:5,ambulance:6,bus:7};
-const peopleTiles={grandma:0,vendor:1,keeper:2,driver:3,nurse:4,teacher:5,rancher:6,student:7,cow:8,hen:9,sheep:10,duck:11};
+const animalTiles={cow:8,hen:9,sheep:10,duck:11};
 let townArtRevision=0;
 for(const [image,path] of [[townProps,'assets/town-props.webp'],[townPeople,'assets/town-people.webp']]){
   image.onload=()=>{townArtRevision++;if(typeof renderLandscape==='function')renderLandscape();};
@@ -99,25 +99,14 @@ function paintTownPlaces(r,ctx){
   }
 }
 function drawTownPortrait(canvas,npc){
-  const ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(npc.hue)ctx.filter='hue-rotate('+npc.hue+'deg)';
-  if(!drawAtlasSprite(ctx,townPeople,4,peopleTiles[npc.sprite],canvas.width/2,canvas.height,canvas.width,canvas.height)){
-    ctx.filter='none';
-    const fallback=document.createElement('canvas');
-    fallback.width=20;fallback.height=20;
-    drawIcon(fallback,npc.portrait);
-    ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(fallback,0,0,canvas.width,canvas.height);
-  }
-  ctx.filter='none';
+  personSprite(canvas,residentLooks[npc.sprite]);
 }
 function drawLivestock(canvas,type,flip=false){
   const ctx=canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.save();
   if(flip){ctx.translate(canvas.width,0);ctx.scale(-1,1);}
-  if(!drawAtlasSprite(ctx,townPeople,4,peopleTiles[type],canvas.width/2,canvas.height,canvas.width,canvas.height)){
+  if(!drawAtlasSprite(ctx,townPeople,4,animalTiles[type],canvas.width/2,canvas.height,canvas.width,canvas.height)){
     const {box:r}=pixelPainter(canvas);
     const color=type==='cow'?'#B89572':type==='duck'?'#759370':'#F0D8B5';
     r(8,13,24,15,'#684E58');r(9,14,22,12,color);r(23,9,12,13,color);
@@ -134,8 +123,10 @@ const townVehicles=[
 const townSceneActors={people:[],vehicles:[],farm:new Map(),elapsed:0,frame:-1,scene:null};
 function makeTownActor(kind){
   const actor=addActor(null);
-  actor.sprite.width=kind==='vehicle'?64:42;
-  actor.sprite.height=kind==='person'?50:34;
+  if(kind!=='person'){
+    actor.sprite.width=kind==='vehicle'?64:42;
+    actor.sprite.height=34;
+  }
   actor.sprite.classList.add('town-'+kind);
   return actor;
 }
@@ -169,21 +160,17 @@ function loopLocation(route,time,speed){
   const offset=(time*speed)%route.length;
   const segment=route.segments.findLast(candidate=>candidate.offset<=offset);
   const part=Math.min(1,(offset-segment.offset)/segment.distance);
-  return [segment.x+(segment.nextX-segment.x)*part,segment.y+(segment.nextY-segment.y)*part,segment.nextX<segment.x,part<1];
+  const dx=segment.nextX-segment.x,dy=segment.nextY-segment.y;
+  return [segment.x+dx*part,segment.y+dy*part,dx,dy,part<1];
 }
-function paintTownWalker(actor,npc,flip,walking){
-  const pose=String(townArtRevision)+flip+walking;
+function paintTownWalker(actor,npc,direction,frame){
+  const pose=direction+frame;
   if(actor.pose===pose)return;
-  const canvas=actor.sprite,ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.save();
-  if(flip){ctx.translate(canvas.width,0);ctx.scale(-1,1);}
-  drawTownPortrait(canvas,npc);
-  ctx.restore();
+  personSprite(actor.sprite,residentLooks[npc.sprite],direction,frame);
   actor.pose=pose;
 }
 function positionTownBadge(badge,x,y){
-  const left=Math.round(x+worldOrigin.x),top=Math.round(y+worldOrigin.y)-28;
+  const left=Math.round(x+worldOrigin.x),top=Math.round(y+worldOrigin.y)-chibiHeight;
   const position=left+':'+top;
   if(badge.dataset.position===position)return;
   badge.dataset.position=position;
@@ -217,12 +204,11 @@ function updateTownScene(dt){
   if(frame===town.frame)return;
   town.frame=frame;
   town.people.forEach(({npc,index,actor,badge,route})=>{
-    const [x,y,flip,walking]=loopLocation(route,town.elapsed+index*1.4,7);
-    paintTownWalker(actor,npc,flip,walking);
-    const step=walking?Math.floor(town.elapsed*8+index)%2:0;
-    actor.sprite.style.setProperty('--bob',step+'px');
+    const [x,y,dx,dy,walking]=loopLocation(route,town.elapsed+index*1.4,7);
+    const frame=walking?Math.floor(town.elapsed*8+index)%4:0;
+    paintTownWalker(actor,npc,walking?directionOf(dx,dy):'down',frame);
     setActorPosition(actor,x,y);
-    positionTownBadge(badge,x,y-step);
+    positionTownBadge(badge,x,y);
     const speech=index===1||index===7||index===9;
     const showSpeech=speech&&Math.floor(town.elapsed/3)%3===index%3;
     const label=showSpeech?npc.line:npc.name;
@@ -230,8 +216,8 @@ function updateTownScene(dt){
     badge.classList.toggle('is-speaking',showSpeech);
   });
   town.vehicles.forEach(({actor,route,id,speed},index)=>{
-    const [x,y,flip]=loopLocation(route,town.elapsed+index*4,speed);
-    setActorPosition(actor,x,y);drawRoadVehicle(actor,id,!flip);
+    const [x,y,dx]=loopLocation(route,town.elapsed+index*4,speed);
+    setActorPosition(actor,x,y);drawRoadVehicle(actor,id,dx>=0);
   });
   const ids=new Set();
   state.town.animals.forEach((animal,index)=>{
