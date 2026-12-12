@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta id="theme-color" name="theme-color" content="#2b2433">
 <title>Làng Mầm · Phố đi ngang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=pho1">
+<link rel="stylesheet" href="style.css?v=landscape1">
 <script src="scenery.js?v=pho1" defer></script>
 <script src="pixel-kit.js?v=pho1" defer></script>
 <script src="characters.js?v=pho1" defer></script>
@@ -23,7 +23,7 @@
 <script src="farm.js?v=pho1" defer></script>
 <script src="street-art.js?v=pho1" defer></script>
 <script src="maps.js?v=pho1" defer></script>
-<script src="street.js?v=pho1" defer></script>
+<script src="street.js?v=landscape1" defer></script>
 <script src="friends.js?v=pho1" defer></script>
 </head>
 <body>
@@ -47,6 +47,12 @@
 <label class="language"><span class="sr">Ngôn ngữ học</span><select id="language"><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option></select></label>
 </div>
 </header>
+<div class="world-dock">
+<section class="chatbox" id="chatbox" aria-live="polite" aria-label="Khung trò chuyện" hidden>
+<canvas id="chat-face" width="48" height="60" aria-hidden="true"></canvas>
+<div class="chat-body"><div class="chat-name" id="chat-name"></div><div class="chat-line" id="chat-line"></div><div class="chat-sub" id="chat-sub"></div></div>
+<div class="chat-actions" id="chat-actions"></div>
+</section>
 <nav class="world-tools" aria-label="Nút chức năng">
 <button class="hud-button" data-place="travel"><canvas width="20" height="20" data-icon="map" aria-hidden="true"></canvas><span>Bản đồ</span></button>
 <button class="hud-button" data-place="path"><canvas width="20" height="20" data-icon="book" aria-hidden="true"></canvas><span>Lộ trình</span></button>
@@ -57,10 +63,7 @@
 <button class="hud-button" data-place="friends"><canvas width="20" height="20" data-icon="friends" aria-hidden="true"></canvas><span>Bạn bè</span></button>
 <button class="hud-button" data-place="avatars"><canvas width="20" height="20" data-icon="player" aria-hidden="true"></canvas><span>Tủ đồ</span></button>
 </nav>
-<section class="chatbox" id="chatbox" aria-live="polite" aria-label="Khung trò chuyện">
-<canvas id="chat-face" width="48" height="60" aria-hidden="true"></canvas>
-<div class="chat-body"><div class="chat-name" id="chat-name"></div><div class="chat-line" id="chat-line"></div><div class="chat-sub" id="chat-sub"></div><div class="chat-actions" id="chat-actions"></div></div>
-</section>
+</div>
 </main>
 <dialog id="dialog" aria-labelledby="panel-title"><div class="dialog-head"><button class="small" id="back" type="button">← Quay lại</button><button class="small" id="close" type="button" aria-label="Đóng">✕</button></div><div id="content"></div><div id="dialog-toast" role="status"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
