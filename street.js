@@ -17,7 +17,7 @@ for(const [mapId,map] of Object.entries(MAPS)){
   for(const b of map.buildings)placeMap[b.id]=mapId;
   for(const h of map.hotspots??[])placeMap[h.id]=mapId;
 }
-function placeName(id){return venues[id]?.name??allVillageRooms[id]?.name??placeInfo[id]?.name??id;}
+function placeName(id){if(id==='courtyard-stop')return 'Trạm xe Làng Mầm';return venues[id]?.name??allVillageRooms[id]?.name??placeInfo[id]?.name??id;}
 function placeWord(id){const name=placeName(id);return venues[id]?.word??placeInfo[id]?.word??[name,name,name];}
 const villagePlaces=Object.fromEntries(Object.keys(placeMap).map(id=>[id,{name:placeName(id),map:placeMap[id]}]));
 
@@ -43,6 +43,7 @@ const npcGreetings={
 const layers={};
 function buildMap(id){
   if(layers[id])return layers[id];
+  if(id==='lang')return layers[id]=buildCourtyard();
   const map=MAPS[id], W=map.width, H=STREET.H;
   const [base,c]=newCanvas(W,H), [lights,lc]=newCanvas(W,H);
   nGround(c,map);
@@ -82,7 +83,10 @@ const streetDock=stage.querySelector('.world-dock');
 const streetTools=streetDock.querySelector('.world-tools');
 let scene={type:'map',id:MAPS[state.where?.map]?'lang':'lang'};
 if(MAPS[state.where?.map])scene.id=state.where.map;
-const player={x:Math.max(20,Math.min(MAPS[scene.id].width-20,Number(state.where?.x)||150)),y:146,direction:'down',frame:0};
+const onCourtyard=()=>scene.type==='map'&&scene.id==='lang';
+const spawnX=Math.max(20,Math.min(MAPS[scene.id].width-20,Number(state.where?.x)||(onCourtyard()?106:150)));
+const savedY=Number(state.where?.courtY);
+const player={x:spawnX,y:onCourtyard()?(courtWalkable(spawnX,savedY)&&Number.isFinite(savedY)?savedY:pavementY):146,direction:'down',frame:0};
 const kitten={x:player.x-14,y:player.y+3,direction:'down',frame:0};
 let camX=0,view0={S:1,y0:0,viewW:200,viewH:270,x0:0};
 let target=null,npcs=[],walkers=[],cars=[];
@@ -100,7 +104,7 @@ function validSceneKey(key){
 }
 function populateMap(id){
   const map=MAPS[id];
-  npcs=map.npcs.map(([npc,x])=>({id:npc,home:x,x,y:rnd(136,152),direction:'down',frame:0,wait:rnd(0,3),goal:null}));
+  npcs=map.npcs.map(([npc,x,y])=>({id:npc,home:x,x,y:y??rnd(136,152),direction:'down',frame:0,wait:rnd(0,3),goal:null}));
   const extras=Object.keys(residentLooks).filter(key=>!map.npcs.some(([n])=>n===key));
   walkers=map.type==='rural'?[]:[0,1].map(i=>({look:residentLooks[extras[(i*5+id.length)%extras.length]],x:rnd(0,map.width),y:i?150:140,speed:(i?1:-1)*rnd(16,22),frame:0}));
   cars=map.traffic.map(([kind,color],i)=>{const lane=i%2;return {kind,color,lane,x:rnd(0,map.width),speed:(lane?1:-1)*(kind==='tractor'?14:kind==='bus'?26:rnd(30,48)),base:0};});
@@ -122,9 +126,10 @@ function measure(){
   const available=Math.max(1,dockBottom-chatSpace-6-top);
   if(scene.type==='map'){
     // Fit the buildings, sidewalk and traffic lanes between the HUD and the dock.
-    const S=Math.min(available/STREET.ROAD_BOT,w/200)*dpr;
+    const frameHeight=onCourtyard()?courtyardHeight:STREET.ROAD_BOT;
+    const S=Math.min(available/frameHeight,w/200)*dpr;
     const viewW=streetCanvas.width/S,viewH=streetCanvas.height/S;
-    view0={S,viewW,viewH,y0:(top+(available-STREET.ROAD_BOT*S/dpr)/2)*dpr/S,x0:0};
+    view0={S,viewW,viewH,y0:(top+(available-frameHeight*S/dpr)/2)*dpr/S,x0:0};
   }else{
     const S=Math.min(available/(ROOM.H+6),Math.max(1,w-16)/ROOM.W)*dpr;
     view0={S,viewW:streetCanvas.width/S,viewH:streetCanvas.height/S,x0:(streetCanvas.width-ROOM.W*S)/2,y0:top*dpr+(available*dpr-(ROOM.H+6)*S)/2};
@@ -143,6 +148,7 @@ function playMapTransition(){
 }
 function saveWhere(){
   state.where={map:scene.type==='map'?scene.id:scene.from,x:Math.round(scene.type==='map'?player.x:scene.doorX)};
+  if(onCourtyard()&&courtWalkable(player.x,player.y))state.where.courtY=Math.round(player.y);
   try{localStorage.setItem(saveKey,JSON.stringify(state));}catch{}
 }
 function snapCamera(){measure();const W=MAPS[scene.id].width;camX=Math.max(0,Math.min(W-view0.viewW,player.x-view0.viewW/2));if(W<view0.viewW)camX=(W-view0.viewW)/2;}
@@ -154,7 +160,7 @@ function resetPosition(x,y=146){
 function switchMap(id,x){
   if(scene.type==='room')roomId=null;
   scene={type:'map',id};buildMap(id);populateMap(id);
-  resetPosition(x);snapCamera();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
+  resetPosition(x,onCourtyard()?pavementY:146);snapCamera();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
 }
 function enterRoom(id){
   if(!ROOMS[id]){openView(id);return;}
@@ -170,13 +176,15 @@ function leaveRoom(){
   if(dialog.open)dialog.close();
   const {from,doorX}=scene;roomId=null;
   scene={type:'map',id:from};buildMap(from);populateMap(from);
-  resetPosition(doorX,STREET.WALK_TOP+14);snapCamera();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
+  const doorY=buildMap(from).doors.find(d=>d.x===doorX)?.y;
+  resetPosition(doorX,doorY??STREET.WALK_TOP+14);snapCamera();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
 }
 const enterStudyHouse=id=>{if(placeMap[id]&&scene.type==='map'&&scene.id!==placeMap[id])switchMap(placeMap[id],buildMap(placeMap[id]).doors.find(d=>d.id===id).x);enterRoom(id);};
 const leaveStudyHouse=leaveRoom;
 function visitPlace(place){
   target=null;
   if(ROOMS[place]){enterRoom(place);return;}
+  if(place==='courtyard-stop'){openView('transport');return;}
   openView(place);
 }
 /* Đi tới một nơi bất kỳ: sang đúng khu, đứng gần cửa rồi tự bước vào. */
@@ -187,19 +195,27 @@ function travelTownTo(place){
   if(!mapId){openView(place);return;}
   const door=buildMap(mapId).doors.find(d=>d.id===place);
   if(scene.id!==mapId){const W=MAPS[mapId].width;switchMap(mapId,Math.max(16,Math.min(W-16,door.x+(door.x<W/2?40:-40))));}
-  target={x:door.x,y:STREET.WALK_TOP+10,place};
+  setDestination({x:door.x,y:door.y??STREET.WALK_TOP+10,place});
 }
 const walkToPlace=travelTownTo;
-function goTo(x,y,place=null){target={x,y,place};}
+function setDestination(goal){
+  if(!onCourtyard()){target=goal;return;}
+  if(goal.x<4||goal.x>courtyardWidth-4)goal.y=pavementY;
+  const path=courtRoute(player,goal);
+  if(path.length&&goal.x<4)path.push({x:0,y:pavementY});
+  if(path.length&&goal.x>courtyardWidth-4)path.push({x:courtyardWidth,y:pavementY});
+  target=path.length?{...goal,path,index:0}:null;
+}
+function goTo(x,y,place=null){setDestination({x,y,place});}
 
 /* ---------- Cập nhật mỗi khung hình ---------- */
 function bounds(){
-  return scene.type==='map'?{left:0,right:MAPS[scene.id].width,top:STREET.WALK_TOP+10,bottom:STREET.WALK_BOT-2}
+  return scene.type==='map'?{left:0,right:MAPS[scene.id].width,top:onCourtyard()?44:STREET.WALK_TOP+10,bottom:onCourtyard()?229:STREET.WALK_BOT-2}
     :{left:14,right:226,top:ROOM.WALL+16,bottom:ROOM.H-4};
 }
 function nearestDoor(){
   if(scene.type!=='map')return null;
-  return buildMap(scene.id).doors.find(d=>Math.abs(player.x-d.x)<15&&player.y<STREET.WALK_TOP+22)??null;
+  return buildMap(scene.id).doors.find(d=>d.y===undefined?(Math.abs(player.x-d.x)<15&&player.y<STREET.WALK_TOP+22):Math.hypot(player.x-d.x,player.y-d.y)<10)??null;
 }
 function nearestNpc(){
   if(scene.type!=='map')return null;
@@ -227,13 +243,18 @@ function walk(dt){
     // Ở mép trên vỉa hè mà vẫn bấm ↑ trước cửa: bước vào.
     if(dy<0&&ny<b.top&&scene.type==='map'){const door=nearestDoor();if(door&&!upLatch){upLatch=true;visitPlace(door.id);return false;}}
     if(dy>0&&ny>b.bottom&&scene.type==='room'&&Math.abs(player.x-120)<16){leaveRoom();return false;}
-    player.x=nx;player.y=Math.max(b.top,Math.min(b.bottom,ny));
+    if(onCourtyard()){
+      if(courtWalkable(nx,player.y))player.x=nx;
+      if(courtWalkable(player.x,ny))player.y=ny;
+    }else{player.x=nx;player.y=Math.max(b.top,Math.min(b.bottom,ny));}
     return checkEdges();
   }
   if(!target)return false;
-  const tx=target.x,ty=Math.max(b.top,Math.min(b.bottom,target.y));
+  const point=target.path?.[target.index]??target;
+  const tx=point.x,ty=Math.max(b.top,Math.min(b.bottom,point.y));
   const ddx=tx-player.x,ddy=ty-player.y,dist=Math.hypot(ddx,ddy);
-  if(dist<1.2){
+  if(dist<.12){
+    if(target.path&&target.index<target.path.length-1){target.index++;return true;}
     const reached=target;target=null;
     if(reached.place)visitPlace(reached.place);
     else if(reached.npc)talkTownNpc(reached.npc);
@@ -258,6 +279,16 @@ function followPlayer(dt){
   const gx=player.x+side*14,gy=player.y+3,dx=gx-kitten.x,dy=gy-kitten.y,d=Math.hypot(dx,dy);
   if(d<2){kitten.frame=0;return;}
   const step=Math.min(d,(d>40?140:70)*dt);
+  if(onCourtyard()&&!courtWalkable(kitten.x+dx*step/d,kitten.y+dy*step/d)){
+    const path=courtRoute(kitten,player);
+    const next=path.find(p=>Math.hypot(p.x-kitten.x,p.y-kitten.y)>1);
+    if(next){
+      const gap=Math.hypot(next.x-kitten.x,next.y-kitten.y);
+      kitten.x+=(next.x-kitten.x)*Math.min(1,step/gap);
+      kitten.y+=(next.y-kitten.y)*Math.min(1,step/gap);
+    }
+    return;
+  }
   kitten.x+=dx*step/d;kitten.y+=dy*step/d;
   kitten.direction=Math.abs(dx)>=Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
   kitten.frame=Math.floor(performance.now()/120)%2;
@@ -266,6 +297,7 @@ function updateNpcs(dt){
   for(const n of npcs){
     const near=Math.abs(n.x-player.x)<22&&Math.abs(n.y-player.y)<16;
     if(near){n.direction=player.x<n.x?'left':'right';n.frame=0;continue;}
+    if(onCourtyard()){n.frame=0;n.direction='down';continue;}
     if(n.wait>0){n.wait-=dt;n.frame=0;continue;}
     if(n.goal===null)n.goal=n.home+rnd(-30,30);
     const d=n.goal-n.x;
@@ -318,8 +350,7 @@ function catImage(direction,frame){
   return catCache.get(key);
 }
 function drawPerson(ctx,look,x,y,direction,frame){
-  R(ctx,x-7,y-2,14,3,'#00000033');
-  drawChibi(ctx,look,x-12,y-30,24,30,direction,frame);
+  courtyardPerson(ctx,look,x,y,direction,frame);
 }
 const labels=[];
 function render(){
@@ -329,16 +360,16 @@ function render(){
   labels.length=0;
   if(scene.type==='map'){
     const layer=buildMap(scene.id),map=MAPS[scene.id];
-    ctx.fillStyle=night?'#242431':N.ink;ctx.fillRect(0,0,streetCanvas.width,Math.ceil(y0*S)+2);
-    ctx.fillStyle=map.type==='rural'?P.grass:map.type==='coast'?P.sea:P.walk2;
+    ctx.fillStyle=onCourtyard()?'#292635':night?'#242431':N.ink;ctx.fillRect(0,0,streetCanvas.width,Math.ceil(y0*S)+2);
+    ctx.fillStyle=onCourtyard()?'#292635':map.type==='rural'?P.grass:map.type==='coast'?P.sea:P.walk2;
     ctx.fillRect(0,Math.floor((y0+STREET.H)*S)-1,streetCanvas.width,streetCanvas.height);
     ctx.setTransform(S,0,0,S,Math.round(-camX*S),Math.round(y0*S));
-    if(map.width<viewW){ctx.fillStyle=P.ink;ctx.fillRect(camX,0,viewW,STREET.H);}
+    if(map.width<viewW){ctx.fillStyle=onCourtyard()?'#292635':P.ink;ctx.fillRect(camX,0,viewW,STREET.H);}
     ctx.drawImage(layer.base,0,0);
     const door=nearestDoor();
-    if(door){const bob=Math.floor(performance.now()/250)%2;R(ctx,door.x-3,STREET.GROUND-38+bob,7,2,P.gold2);R(ctx,door.x-2,STREET.GROUND-36+bob,5,2,P.gold2);R(ctx,door.x-1,STREET.GROUND-34+bob,3,2,P.gold2);}
+    if(door){const y=(door.y??STREET.GROUND)-26+Math.floor(performance.now()/250)%2;R(ctx,door.x-3,y,7,2,P.gold2);R(ctx,door.x-2,y+2,5,2,P.gold2);R(ctx,door.x-1,y+4,3,2,P.gold2);}
     const actors=[];
-    for(const n of npcs)actors.push({y:n.y,draw:()=>drawPerson(ctx,residentLooks[n.id],n.x,n.y,n.direction,n.frame),label:[fixedTownResidents[n.id]?.name,n.x,n.y-31,'npc']});
+    for(const n of npcs)actors.push({y:n.y,draw:()=>drawPerson(ctx,residentLooks[n.id],n.x,n.y,n.direction,n.frame),label:[fixedTownResidents[n.id]?.name,n.x,n.y-23,'npc']});
     for(const w of walkers)actors.push({y:w.y,draw:()=>drawPerson(ctx,w.look,w.x,w.y,w.speed<0?'left':'right',w.frame)});
     for(const car of cars){const bottom=car.lane?STREET.ROAD_BOT-2:STREET.LANE-1;
       actors.push({y:bottom,draw:()=>{const img=nVehicle(car.kind,car.color,car.base<0);ctx.drawImage(img,Math.round(car.x*4)/4-img.width/2,bottom-img.height+2);}});}
@@ -347,8 +378,8 @@ function render(){
     if(night){ctx.fillStyle='rgba(24,23,48,.36)';ctx.fillRect(camX-2,0,viewW+4,STREET.H+2);ctx.drawImage(layer.lights,0,0);}
     ctx.setTransform(1,0,0,1,0,0);
     drawLabels(ctx,(x,y)=>[(x-camX)*S,(y+y0)*S]);
-    if(map.left&&camX<30)edgeLabel(ctx,'← '+MAPS[map.left].name,(8-camX)*S,(STREET.GROUND-34+y0)*S,'left');
-    if(map.right&&camX+viewW>map.width-30)edgeLabel(ctx,MAPS[map.right].name+' →',(map.width-8-camX)*S,(STREET.GROUND-34+y0)*S,'right');
+    if(map.left&&camX<30)edgeLabel(ctx,'← '+MAPS[map.left].name,(8-camX)*S,((onCourtyard()?pavementY:STREET.GROUND-34)+y0)*S,'left');
+    if(map.right&&camX+viewW>map.width-30)edgeLabel(ctx,MAPS[map.right].name+' →',(map.width-8-camX)*S,((onCourtyard()?pavementY:STREET.GROUND-34)+y0)*S,'right');
   }else{
     ctx.fillStyle='#17131c';ctx.fillRect(0,0,streetCanvas.width,streetCanvas.height);
     ctx.setTransform(S,0,0,S,Math.round(x0),Math.round(y0));
@@ -367,8 +398,8 @@ function render(){
 }
 function pushPlayers(ctx,actors){
   actors.push({y:kitten.y,draw:()=>ctx.drawImage(catImage(kitten.direction,kitten.frame),Math.round(kitten.x)-10,Math.round(kitten.y)-13)});
-  actors.push({y:player.y,draw:()=>drawPerson(ctx,playerLook(),player.x,player.y,player.direction,player.frame),label:[playerName(),player.x,player.y-31,'hero']});
-  if(friendGhost&&friendGhost.scene===sceneKey()){const f=friendGhost;actors.push({y:f.y,draw:()=>drawPerson(ctx,f.look,f.x,f.y,f.direction,f.frame),label:[f.name,f.x,f.y-31,'friend']});}
+  actors.push({y:player.y,draw:()=>drawPerson(ctx,playerLook(),player.x,player.y,player.direction,player.frame),label:[playerName(),player.x,player.y-23,'hero']});
+  if(friendGhost&&friendGhost.scene===sceneKey()){const f=friendGhost;actors.push({y:f.y,draw:()=>drawPerson(ctx,f.look,f.x,f.y,f.direction,f.frame),label:[f.name,f.x,f.y-23,'friend']});}
 }
 function drawLabels(ctx,toScreen){
   const size=Math.round(Math.max(14,Math.min(22,view0.S*5)));
@@ -397,7 +428,7 @@ function setChat(key,{face,name,line,lineLang,sub,actions}){
   lastChatKey=key;
   chatbox.hidden=false;
   const fctx=chatFace.getContext('2d');fctx.clearRect(0,0,chatFace.width,chatFace.height);
-  if(face)drawChibi(fctx,face,0,0,chatFace.width,chatFace.height,'down',0);
+  if(face)courtyardPortrait(chatFace,face);
   find('chat-name').textContent=name;
   const lineEl=find('chat-line');lineEl.textContent=line;if(lineLang)lineEl.lang=lineLang;else lineEl.removeAttribute('lang');
   find('chat-sub').textContent=sub??'';
@@ -452,7 +483,7 @@ function venueView(){
   const venue=venues[activeVenue];
   panel(venue.name,(venue.who?venue.who+' · ':'')+'“'+foreign(venue.word)+'” nghĩa là '+venue.word[2].toLowerCase()+'.',venue.npc??'');
   const portrait=content.querySelector('.portrait canvas');
-  if(portrait&&venue.npc)personSprite(portrait,residentLooks[venue.npc]);
+  if(portrait&&venue.npc)courtyardPortrait(portrait,residentLooks[venue.npc]);
   const buttons=group('study-actions');
   buttons.append(action('Bắt đầu hội thoại',()=>startTownActivity(activeVenue)));
   const unit=pathUnits.findIndex(u=>u.id===venue.unit);
@@ -468,7 +499,7 @@ function drawView(){
 function addLocationScene(place){
   const mapId=placeMap[place];if(!mapId)return;
   const layer=buildMap(mapId),door=layer.doors.find(d=>d.id===place);if(!door)return;
-  const w=Math.min(240,Math.max(150,door.right-door.left+30)),top=Math.max(0,door.top-12),h=STREET.WALK_BOT-top;
+  const w=Math.min(240,Math.max(150,door.right-door.left+30)),top=Math.max(0,door.top-12),h=(door.y===undefined?STREET.WALK_BOT:door.y+8)-top;
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.className='location-scene';
   canvas.style.aspectRatio=w+' / '+h;canvas.setAttribute('aria-hidden','true');
   const left=Math.max(0,Math.min(layer.base.width-w,door.x-w/2));
@@ -546,7 +577,7 @@ function avatarView(){
   for(const direction of ['down','right','up']){
     const sprite=document.createElement('canvas');
     sprite.width=chibiWidth;sprite.height=chibiHeight;sprite.setAttribute('aria-hidden','true');
-    personSprite(sprite,state.look,direction);preview.append(sprite);
+    courtyardPortrait(sprite,state.look,direction);preview.append(sprite);
   }
   const nameField=document.createElement('label');nameField.className='wardrobe-name';nameField.textContent='Tên nhân vật';
   const input=document.createElement('input');
@@ -575,7 +606,7 @@ function avatarView(){
       const sprite=document.createElement('canvas');
       sprite.width=chibiWidth;sprite.height=chibiHeight;sprite.setAttribute('aria-hidden','true');
       const hairOnly=wardrobeTab==='hairStyle'||wardrobeTab==='hairColor';
-      personSprite(sprite,{...state.look,...(hairOnly?{hat:'none'}:{}),[wardrobeTab]:value});
+      courtyardPortrait(sprite,{...state.look,...(hairOnly?{hat:'none'}:{}),[wardrobeTab]:value});
       const text=document.createElement('span');text.textContent=label+(owned?'':' · '+price+' xu');
       button.append(sprite,text);
     }
@@ -605,7 +636,7 @@ function updateWho(){
   find('who-level').textContent='Cấp '+level+' · '+state.xp+' XP';
   find('xp-bar').style.width=Math.round(100*(state.xp-from)/Math.max(1,to-from))+'%';
   const pose=encodeLook(state.look);
-  if(pose!==hudPose){hudPose=pose;personSprite(find('face'),state.look);}
+  if(pose!==hudPose){hudPose=pose;courtyardPortrait(find('face'),state.look);}
 }
 function drawMinimap(){
   const mini=find('minimap'),c=mini.getContext('2d');
@@ -639,11 +670,11 @@ function artPoint(event){
 let holding=false;
 function aimAt(point,tap){
   if(scene.type==='map'){
-    const n=tap&&npcs.find(n=>Math.abs(n.x-point.x)<9&&point.y>n.y-30&&point.y<n.y+2);
-    if(n){target={x:n.x+(player.x<n.x?-12:12),y:n.y,npc:n.id};return;}
-    const door=tap&&point.y<STREET.WALK_TOP&&buildMap(scene.id).doors.find(d=>point.x>=d.left&&point.x<=d.right&&point.y>=d.top);
-    if(door){target={x:door.x,y:STREET.WALK_TOP+10,place:door.id};return;}
-    target={x:Math.max(-2,Math.min(MAPS[scene.id].width+2,point.x)),y:point.y};
+    const n=tap&&npcs.find(n=>Math.abs(n.x-point.x)<9&&point.y>n.y-24&&point.y<n.y+2);
+    if(n){setDestination({x:n.x+(player.x<n.x?-9:9),y:n.y,npc:n.id});return;}
+    const door=tap&&buildMap(scene.id).doors.find(d=>point.x>=d.left&&point.x<=d.right&&point.y>=d.top&&point.y<=(d.bottom??STREET.WALK_TOP-1));
+    if(door){setDestination({x:door.x,y:door.y??STREET.WALK_TOP+10,place:door.id});return;}
+    setDestination({x:Math.max(-2,Math.min(MAPS[scene.id].width+2,point.x)),y:point.y});
   }else{
     const spot=tap&&roomSpots().find(s=>Math.hypot(s.x-point.x,s.y-14-point.y)<16);
     if(spot){target={x:spot.x,y:spot.y,spot};return;}

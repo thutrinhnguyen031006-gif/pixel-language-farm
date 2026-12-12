@@ -98,7 +98,7 @@ function nKiosk(c,x,y,w,sign,pair,stock=kioskStock[sign]??kioskStock['RAU CU']){
   }
   const labelW=Math.min(w,textWidth3(sign)+6);
   nBox(c,x+(w-labelW)/2,y-28,labelW,8,pair[1]);
-  text3(c,sign,x+(w-textWidth3(sign))/2,y-26,N.cream);
+  text3(c,sign,Math.round(x+(w-textWidth3(sign))/2),y-26,N.cream);
 }
 const houseSigns={home:'NHA MAM',vocabulary:'TU VUNG',conversation:'GIAO TIEP',farm:'VUON RAU',ranch:'CHAN NUOI',garden:'VUON HOA',factories:'XUONG',square:'HOI CHO',market:'CHO QUE',teahouse:'TRA',bakery:'BANH MI',books:'NHA SACH',pharmacy:'NHA THUOC',accounting:'KE TOAN',marketing:'STUDIO',clinic:'PHONG KHAM',school:'TRUONG HOC',transport:'BEN XE',noodle:'PHO',seafood:'HAI SAN',fishmarket:'CA TUOI'};
 function nBuilding(c,b,lights){
