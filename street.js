@@ -156,6 +156,9 @@ const streetCanvas=find('street');
 const sctx=streetCanvas.getContext('2d');
 const stage=streetCanvas.parentElement;
 const chatbox=find('chatbox');
+const streetHud=stage.querySelector('.hud-top');
+const streetDock=stage.querySelector('.world-dock');
+const streetTools=streetDock.querySelector('.world-tools');
 let scene={type:'map',id:MAPS[state.where?.map]?'lang':'lang'};
 if(MAPS[state.where?.map])scene.id=state.where.map;
 const player={x:Math.max(20,Math.min(MAPS[scene.id].width-20,Number(state.where?.x)||150)),y:146,direction:'down',frame:0};
@@ -190,22 +193,24 @@ function measure(){
   const w=stage.clientWidth,h=stage.clientHeight;
   if(streetCanvas.width!==Math.round(w*dpr)||streetCanvas.height!==Math.round(h*dpr)){streetCanvas.width=Math.round(w*dpr);streetCanvas.height=Math.round(h*dpr);}
   const stageTop=stage.getBoundingClientRect().top;
-  let chatTop=(chatbox.getBoundingClientRect().top-stageTop)||h*.74;
-  // Trên điện thoại thanh nút nằm ngay trên khung chat: chừa chỗ cho nó.
-  const tools=document.querySelector('.world-tools')?.getBoundingClientRect();
-  if(tools&&tools.top-stageTop>h/2)chatTop=Math.min(chatTop,tools.top-stageTop-4);
-  const hudBottom=document.querySelector('.hud-top')?.getBoundingClientRect().bottom-stage.getBoundingClientRect().top||60;
+  const top=streetHud.getBoundingClientRect().bottom-stageTop+6;
+  const dockHeight=streetDock.getBoundingClientRect().height;
+  const chatSpace=parseFloat(getComputedStyle(chatbox).maxHeight);
+  // Keep touch coordinates stable as proximity opens or hides the chat.
+  const dockBottom=dockHeight ? streetTools.getBoundingClientRect().top-stageTop-4 : h-8;
+  const available=Math.max(1,dockBottom-chatSpace-6-top);
   if(scene.type==='map'){
-    const S=Math.min(chatTop/224,w/200)*dpr;
+    // Fit the buildings, sidewalk and traffic lanes between the HUD and the dock.
+    const S=Math.min(available/STREET.ROAD_BOT,w/200)*dpr;
     const viewW=streetCanvas.width/S,viewH=streetCanvas.height/S;
-    view0={S,viewW,viewH,y0:chatTop*dpr/S-224,x0:0};
+    view0={S,viewW,viewH,y0:(top+(available-STREET.ROAD_BOT*S/dpr)/2)*dpr/S,x0:0};
   }else{
-    const avail=Math.max(120,chatTop-hudBottom-10);
-    const S=Math.min(avail/ROOM.H,(w-16)/ROOM.W)*dpr;
-    view0={S,viewW:streetCanvas.width/S,viewH:streetCanvas.height/S,x0:(streetCanvas.width-ROOM.W*S)/2,y0:(hudBottom+5)*dpr+(avail*dpr-ROOM.H*S)/2};
+    const S=Math.min(available/(ROOM.H+6),Math.max(1,w-16)/ROOM.W)*dpr;
+    view0={S,viewW:streetCanvas.width/S,viewH:streetCanvas.height/S,x0:(streetCanvas.width-ROOM.W*S)/2,y0:top*dpr+(available*dpr-(ROOM.H+6)*S)/2};
   }
 }
-new ResizeObserver(measure).observe(stage);
+const streetLayout=new ResizeObserver(measure);
+for(const element of [stage,streetHud,streetTools])streetLayout.observe(element);
 addEventListener('resize',measure);
 
 /* ---------- Chuyển cảnh ---------- */
@@ -236,7 +241,7 @@ function enterRoom(id){
   const from=scene.type==='map'?scene.id:placeMap[id]??scene.from;
   const doorX=buildMap(from).doors.find(d=>d.id===id)?.x??player.x;
   scene={type:'room',id,from,doorX};roomId=id;roomTopicIndex=0;
-  buildRoom(id);resetPosition(120,160);player.direction='up';
+  buildRoom(id);resetPosition(120,156);player.direction='up';
   measure();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
 }
 function leaveRoom(){
@@ -283,6 +288,9 @@ function roomSpots(){return ROOMS[scene.id]?.spots??[];}
 function nearestSpot(){
   if(scene.type!=='room')return null;
   return roomSpots().find(s=>Math.hypot(s.x-player.x,s.y-player.y)<16)??null;
+}
+function nearRoomExit(){
+  return scene.type==='room'&&Math.abs(player.x-120)<16&&player.y>=ROOM.H-9;
 }
 let upLatch=false;
 function walk(dt){
@@ -466,8 +474,9 @@ function edgeLabel(ctx,text,x,y,side){
 let lastChatKey='';
 const chatFace=find('chat-face');
 function setChat(key,{face,name,line,lineLang,sub,actions}){
-  if(key===lastChatKey)return;
+  if(key===lastChatKey&&!chatbox.hidden)return;
   lastChatKey=key;
+  chatbox.hidden=false;
   const fctx=chatFace.getContext('2d');fctx.clearRect(0,0,chatFace.width,chatFace.height);
   if(face)drawChibi(fctx,face,0,0,chatFace.width,chatFace.height,'down',0);
   find('chat-name').textContent=name;
@@ -495,23 +504,20 @@ function updateChat(){
         actions:[['Vào '+placeName(door.id),()=>visitPlace(door.id),'action'],...sayButton(foreign(word))]});
       return;
     }
-    const map=MAPS[scene.id];
-    const [tip,place]=townStoryStep();
-    setChat('map:'+scene.id+tip,{face:playerLook(),name:map.name+' · '+map.sub,
-      line:'Đi bằng ← →, đứng trước cửa bấm ↑ để vào. Hoặc chạm vào nơi muốn tới.',
-      sub:'Nhiệm vụ: '+tip,
-      actions:[['Làm nhiệm vụ',()=>travelTownTo(place),'action'],['Bản đồ',()=>openView('travel')]]});
+    chatbox.hidden=true;
     return;
   }
   const spot=nearestSpot();
   if(spot){
     setChat('spot:'+scene.id+roomSpots().indexOf(spot),{face:residentLooks[ROOMS[scene.id].npc]??playerLook(),name:roomTitle(scene.id),line:spot.label,
-      sub:'Bấm Enter hoặc nút Bắt đầu.',actions:[['Bắt đầu',()=>useSpot(spot),'action'],['Ra phố',leaveRoom]]});
+      sub:'Bấm Enter hoặc nút Bắt đầu.',actions:[['Bắt đầu',()=>useSpot(spot),'action']]});
     return;
   }
-  const word=placeWord(scene.id);
-  setChat('room:'+scene.id+lang,{face:residentLooks[ROOMS[scene.id].npc]??playerLook(),name:roomTitle(scene.id),line:foreign(word),lineLang:lang,
-    sub:word[2]+' · tới mũi tên vàng để học',actions:[['Ra phố',leaveRoom,'action'],...sayButton(foreign(word))]});
+  if(nearRoomExit()){
+    setChat('exit:'+scene.id,{face:null,name:roomTitle(scene.id),line:'Lối ra',actions:[['Ra phố',leaveRoom,'action']]});
+    return;
+  }
+  chatbox.hidden=true;
 }
 let activeVenue=null;
 function useSpot(spot){
@@ -700,7 +706,7 @@ window.addEventListener('keydown',event=>{
   if((event.code==='Enter'||event.code==='Space'||event.code==='KeyE')&&!event.target.closest('button')){
     event.preventDefault();
     const spot=nearestSpot(),door=nearestDoor(),npc=nearestNpc();
-    if(spot)useSpot(spot);else if(npc)talkTownNpc(npc.id);else if(door)visitPlace(door.id);
+    if(spot)useSpot(spot);else if(npc)talkTownNpc(npc.id);else if(door)visitPlace(door.id);else if(nearRoomExit())leaveRoom();
   }
 });
 window.addEventListener('keyup',event=>{keys.delete(event.code);if(keyDirections[event.code]==='up')upLatch=false;});
@@ -722,7 +728,7 @@ function aimAt(point,tap){
   }else{
     const spot=tap&&roomSpots().find(s=>Math.hypot(s.x-point.x,s.y-14-point.y)<16);
     if(spot){target={x:spot.x,y:spot.y,spot};return;}
-    if(tap&&point.y>ROOM.H-10&&Math.abs(point.x-120)<18){target={x:120,y:ROOM.H-4,exit:true};return;}
+    if(tap&&point.y>=ROOM.H&&Math.abs(point.x-120)<18){target={x:120,y:ROOM.H-4,exit:true};return;}
     target={x:Math.max(14,Math.min(226,point.x)),y:point.y};
   }
 }
