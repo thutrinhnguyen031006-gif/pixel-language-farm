@@ -41,96 +41,22 @@ const npcGreetings={
 
 /* ---------- Vẽ sẵn từng khu ---------- */
 const layers={};
-function paintSky(c,w){
-  const bands=['#2f5566','#366274','#467383','#5a8796','#6ea1ad'];
-  const top=0,bottom=STREET.GROUND,step=(bottom-top)/bands.length;
-  bands.forEach((col,i)=>{R(c,0,top+i*step,w,step+1,col);if(i)for(let x=(i*5)%4;x<w;x+=4)R(c,x,top+i*step,1,1,bands[i-1]);});
-  for(let i=0;i<Math.ceil(w/90);i++){const cx=(i*97)%w+20,cy=14+(i*31)%30;R(c,cx,cy,26,4,'#bfdee1');R(c,cx+6,cy-3,14,3,'#bfdee1');R(c,cx+2,cy+4,22,1,'#9cc7cf');}
-}
-function paintBackdrop(c,map){
-  const W=map.width,g=STREET.GROUND;
-  paintSky(c,W);
-  if(map.type==='rural'){
-    for(let x=0;x<W;x+=2){const h=34+Math.round(Math.sin(x/70)*10+Math.sin(x/23)*4);R(c,x,g-h,2,h,P.hill2);}
-    for(let x=0;x<W;x+=2){const h=20+Math.round(Math.sin(x/45+2)*7);R(c,x,g-h,2,h,P.hill);}
-    for(let x=10;x<W;x+=26)pine(c,x+(x*7)%11,g-8-(x%3)*3,14+(x%4)*2);
-  }else if(map.type==='coast'){
-    R(c,0,g-34,W,34,P.sea);for(let y=g-32;y<g;y+=5)for(let x=(y*3)%17;x<W;x+=17)R(c,x,y,6,1,P.sea2);
-    R(c,W*0.55,g-46,60,12,P.green);R(c,W*0.55+10,g-52,34,6,P.green);R(c,0,g-35,W,1,'#bfdee1');
-  }else{
-    const tall=map.type==='city'?40:20;
-    for(let x=0,i=0;x<W;i++){const w=34+(i*37)%46,h=40+tall+(i*53)%40;const col=i%2?P.back:P.back2;R(c,x,g-h,w,h,col);
-      for(let wy=g-h+6;wy<g-12;wy+=9)for(let wx=x+4;wx<x+w-6;wx+=8)R(c,wx,wy,3,4,(wx+wy)%3?'#00000030':'#fbd8a540');x+=w;}
-  }
-}
-function paintGround(c,map){
-  const W=map.width,{WALK_TOP:wt,WALK_BOT:wb,ROAD_TOP:rt,ROAD_BOT:rb,LANE:ln,H}=STREET;
-  if(map.type==='rural'){
-    R(c,0,wt,W,wb-wt,P.dirt);R(c,0,wt,W,3,P.grass);for(let x=0;x<W;x+=5)R(c,x,wt+3,2,(x%3)+1,P.grass2);
-    for(let i=0;i<W/6;i++)R(c,(i*41)%W,wt+6+(i*13)%(wb-wt-8),2,1,P.dirt2);
-    R(c,0,wb,W,rt-wb,P.grass3);
-  }else if(map.type==='coast'){
-    plankTexture(c,0,wt,W,wb-wt,P.wood2);R(c,0,wt,W,1,P.wood3);R(c,0,wb,W,rt-wb,P.curb);
-  }else{
-    R(c,0,wt,W,wb-wt,P.walk);for(let x=0;x<W;x+=16)R(c,x,wt,1,wb-wt,P.walkLine);
-    for(let y=wt+13;y<wb;y+=13)R(c,0,y,W,1,P.walkLine);
-    for(let x=4;x<W;x+=37){R(c,x,wt+20,5,1,P.walk2);R(c,x+5,wt+21,3,1,P.walk2);}
-    R(c,0,wb,W,rt-wb,P.curb);R(c,0,wb,W,1,tone(P.curb,.25));
-  }
-  R(c,0,rt,W,rb-rt,P.road);
-  for(let x=0;x<W;x+=7)for(let y=rt+3;y<rb;y+=9)if((x*7+y*3)%5===0)R(c,x,y,1,1,P.road2);
-  for(let x=8;x<W;x+=40)R(c,x,ln,22,2,P.lane);
-  if(map.type!=='rural')for(let zx=180;zx<W-60;zx+=420)for(let y=rt+4;y<rb-3;y+=7)if(Math.abs(y-ln)>3)R(c,zx,y,28,4,P.lane);
-  R(c,0,rb,W,4,P.curb);R(c,0,rb+3,W,1,tone(P.curb,-.3));
-  if(map.type==='rural'){R(c,0,rb+4,W,H-rb-4,P.grass);for(let i=0;i<W/4;i++)R(c,(i*29)%W,rb+6+(i*7)%(H-rb-8),2,2,P.grass2);}
-  else if(map.type==='coast'){R(c,0,rb+4,W,30,P.sand);R(c,0,rb+34,W,H,P.sea);for(let x=0;x<W;x+=12)R(c,x,rb+34,6,1,P.sea2);}
-  else{R(c,0,rb+4,W,H-rb-4,P.walk2);for(let x=0;x<W;x+=16)R(c,x,rb+4,1,H,P.walkLine);}
-}
-function buildingExtras(c,b){
-  const o=b.o??{},g=STREET.GROUND,top=g-b.h,cx=b.x+b.w/2;
-  if(o.tower){R(c,cx-12,top-34,24,24,P.ink);R(c,cx-11,top-33,22,23,P.cream);blob(c,cx,top-22,7,P.ink);blob(c,cx,top-22,6,P.white);R(c,cx,top-26,1,4,P.ink);R(c,cx,top-22,3,1,P.ink);R(c,cx-14,top-38,28,5,P.ink);R(c,cx-13,top-37,26,3,P.green);}
-  if(o.cross){const x=b.x+b.w-18,y=top+4;R(c,x,y,14,14,P.ink);R(c,x+1,y+1,12,12,'#ffffff');R(c,x+5,y+3,4,8,P.red);R(c,x+3,y+5,8,4,P.red);}
-  if(o.lanterns)for(let i=0;i<3;i++)lantern(c,b.x+16+i*(b.w-32)/2,g-46,P.red);
-}
-function drawPropAt(c,kind,x,arg){
-  const g=STREET.GROUND;
-  if(kind==='tree')return tree(c,x,g,13,P.leaf);
-  if(kind==='lamp')return PROPS.lamp(c,x);
-  return PROPS[kind]?.(c,x,arg);
-}
 function buildMap(id){
   if(layers[id])return layers[id];
-  const map=MAPS[id],W=map.width,H=STREET.H;
-  const [base,c]=newCanvas(W,H);
-  windowLog=[];
-  paintBackdrop(c,map);paintGround(c,map);
-  const doors=[],lamps=[];
-  for(const b of map.buildings){
-    const door=FACADES[b.kind](c,b.x,b.w,b.h,b.o??{});
-    buildingExtras(c,b);
-    doors.push({id:b.id,x:door,left:b.x-4,right:b.x+b.w+4,top:STREET.GROUND-b.h-24});
+  const map=MAPS[id], W=map.width, H=STREET.H;
+  const [base,c]=newCanvas(W,H), [lights,lc]=newCanvas(W,H);
+  nGround(c,map);
+  const doors=map.buildings.map(b=>{
+    const x=nBuilding(c,b,lc);
+    return {id:b.id,x,left:b.x-2,right:b.x+b.w+3,top:b.kind==='field'||b.kind==='garden'?STREET.GROUND-58:Math.max(6,STREET.GROUND-b.h-12)};
+  });
+  nDetails(c,map,id);
+  for(const h of map.hotspots??[])doors.push({id:h.id,x:h.x+14,left:h.x-6,right:h.x+44,top:STREET.GROUND-30});
+  for(let x=21;x<W;x+=126){
+    blob(lc,x,STREET.GROUND-9,11,'#f2c48024');
+    R(lc,x-2,STREET.GROUND-12,6,3,'#f6d89a');
   }
-  for(const [kind,x,arg] of map.props){const glow=drawPropAt(c,kind,x,arg);if(glow?.glow)lamps.push(glow.glow);}
-  for(const h of map.hotspots??[])doors.push({id:h.id,x:h.x+14,left:h.x-6,right:h.x+44,top:STREET.GROUND-50});
-  // Biển chỉ đường ở hai mép.
-  if(map.left){R(c,10,STREET.GROUND-22,2,22,P.ink);boxed(c,2,STREET.GROUND-30,22,9,P.wood);R(c,5,STREET.GROUND-26,6,1,P.gold2);R(c,5,STREET.GROUND-27,2,3,P.gold2);}
-  if(map.right){R(c,W-12,STREET.GROUND-22,2,22,P.ink);boxed(c,W-24,STREET.GROUND-30,22,9,P.wood);R(c,W-11,STREET.GROUND-26,6,1,P.gold2);R(c,W-7,STREET.GROUND-27,2,3,P.gold2);}
-  // Lớp đèn ban đêm.
-  const [lights,lc]=newCanvas(W,H);
-  windowLog.forEach(([x,y,w,h],i)=>{if((i*7)%10<7){R(lc,x,y,w,h,'#e9b960');R(lc,x+1,y+1,w-2,Math.max(1,h/3),'#fbd8a5');}});
-  for(const [x,y] of lamps){for(let r=16;r>3;r-=4){lc.fillStyle='rgba(251,216,165,'+(0.07+(16-r)*0.01)+')';lc.beginPath();lc.arc(x,y,r,0,7);lc.fill();}
-    lc.fillStyle='rgba(251,216,165,.12)';lc.beginPath();lc.moveTo(x-3,y);lc.lineTo(x+3,y);lc.lineTo(x+18,STREET.WALK_BOT);lc.lineTo(x-18,STREET.WALK_BOT);lc.fill();R(lc,x-3,y-1,8,3,'#fff3c4');}
-  for(let i=0;i<W/14;i++)R(lc,(i*67)%W,(i*23)%70+2,1,1,'#fff3dc');
-  windowLog=null;
-  // Lớp cây cỏ phía trước (trôi nhanh hơn để có chiều sâu).
-  const FW=Math.ceil(W*1.25)+120;const [front,fc]=newCanvas(FW,H);
-  for(let x=6;x<FW;x+=34+(x*13)%40){
-    const y=H-2;
-    if(map.type==='rural'){for(let i=0;i<6;i++)R(fc,x+i*3,y-8-(i%3)*3,2,10,i%2?P.grass2:P.green);R(fc,x+4,y-14,2,2,P.gold2);}
-    else if(map.type==='coast'){blob(fc,x+8,y-2,6,P.ink);blob(fc,x+8,y-2,5,P.stone);}
-    else{R(fc,x,y-12,28,12,P.ink);R(fc,x+1,y-11,26,11,P.stone2);blob(fc,x+8,y-14,6,P.ink);blob(fc,x+8,y-14,5,P.green);blob(fc,x+19,y-13,6,P.ink);blob(fc,x+19,y-13,5,P.leaf);}
-  }
-  return layers[id]={base,lights,front,doors};
+  return layers[id]={base,lights,doors};
 }
 
 /* ---------- Nội thất ---------- */
@@ -142,12 +68,7 @@ function roomTitle(id){return allVillageRooms[id]?.name??venues[id]?.name??place
 function buildRoom(id){
   if(roomLayers[id])return roomLayers[id];
   const room=ROOMS[id];const [k,c]=newCanvas(ROOM.W,ROOM.H+6);
-  R(c,0,0,ROOM.W,ROOM.H+6,P.ink);
-  WALLS[room.wall[0]](c,room.wall[1],room.wall[2]);
-  FLOORS[room.floor[0]](c,room.floor[1],room.floor[2]);
-  R(c,8,ROOM.WALL,224,2,'#00000040');
-  for(const [name,x,y,...args] of room.items)FURNITURE[name]?.(c,x,y,...args);
-  R(c,106,ROOM.H-2,28,8,P.wood3);R(c,108,ROOM.H-1,24,6,P.gold);R(c,110,ROOM.H,20,4,P.roof);
+  nRoom(c,room);
   return roomLayers[id]=k;
 }
 
@@ -358,7 +279,7 @@ function updateNpcs(dt){
 function updateCars(dt){
   const W=MAPS[scene.id]?.width??0;
   for(const car of cars){
-    const sprite=vehicleSprite(car.kind,car.color,0,false);
+    const sprite=nVehicle(car.kind,car.color,false);
     const ahead=cars.filter(o=>o!==car&&o.lane===car.lane&&Math.sign(o.x-car.x)===Math.sign(car.base)).sort((a,b)=>Math.abs(a.x-car.x)-Math.abs(b.x-car.x))[0];
     car.speed=car.base;
     if(ahead&&Math.abs(ahead.x-car.x)<sprite.width+14)car.speed=Math.sign(car.base)*Math.min(Math.abs(car.base),Math.abs(ahead.speed)*.9);
@@ -408,7 +329,7 @@ function render(){
   labels.length=0;
   if(scene.type==='map'){
     const layer=buildMap(scene.id),map=MAPS[scene.id];
-    ctx.fillStyle=night?'#162935':'#2f5566';ctx.fillRect(0,0,streetCanvas.width,Math.ceil(y0*S)+2);
+    ctx.fillStyle=night?'#242431':N.ink;ctx.fillRect(0,0,streetCanvas.width,Math.ceil(y0*S)+2);
     ctx.fillStyle=map.type==='rural'?P.grass:map.type==='coast'?P.sea:P.walk2;
     ctx.fillRect(0,Math.floor((y0+STREET.H)*S)-1,streetCanvas.width,streetCanvas.height);
     ctx.setTransform(S,0,0,S,Math.round(-camX*S),Math.round(y0*S));
@@ -420,12 +341,10 @@ function render(){
     for(const n of npcs)actors.push({y:n.y,draw:()=>drawPerson(ctx,residentLooks[n.id],n.x,n.y,n.direction,n.frame),label:[fixedTownResidents[n.id]?.name,n.x,n.y-31,'npc']});
     for(const w of walkers)actors.push({y:w.y,draw:()=>drawPerson(ctx,w.look,w.x,w.y,w.speed<0?'left':'right',w.frame)});
     for(const car of cars){const bottom=car.lane?STREET.ROAD_BOT-2:STREET.LANE-1;
-      actors.push({y:bottom,draw:()=>{const img=vehicleSprite(car.kind,car.color,Math.floor(Math.abs(car.x)/2.5)%4,car.base<0);ctx.drawImage(img,Math.round(car.x*4)/4-img.width/2,bottom-img.height+2);}});}
+      actors.push({y:bottom,draw:()=>{const img=nVehicle(car.kind,car.color,car.base<0);ctx.drawImage(img,Math.round(car.x*4)/4-img.width/2,bottom-img.height+2);}});}
     pushPlayers(ctx,actors);
     actors.sort((a,b)=>a.y-b.y).forEach(a=>{a.draw();if(a.label)labels.push(a.label);});
-    if(night){ctx.fillStyle='rgba(14,16,42,.52)';ctx.fillRect(camX-2,0,viewW+4,STREET.H+2);ctx.drawImage(layer.lights,0,0);}
-    ctx.setTransform(S,0,0,S,Math.round(-camX*1.25*S),Math.round(y0*S));
-    ctx.drawImage(layer.front,0,0);
+    if(night){ctx.fillStyle='rgba(24,23,48,.36)';ctx.fillRect(camX-2,0,viewW+4,STREET.H+2);ctx.drawImage(layer.lights,0,0);}
     ctx.setTransform(1,0,0,1,0,0);
     drawLabels(ctx,(x,y)=>[(x-camX)*S,(y+y0)*S]);
     if(map.left&&camX<30)edgeLabel(ctx,'← '+MAPS[map.left].name,(8-camX)*S,(STREET.GROUND-34+y0)*S,'left');
@@ -711,7 +630,7 @@ window.addEventListener('keydown',event=>{
 });
 window.addEventListener('keyup',event=>{keys.delete(event.code);if(keyDirections[event.code]==='up')upLatch=false;});
 window.addEventListener('blur',()=>keys.clear());
-dialog.addEventListener('close',()=>{keys.clear();target=null;});
+dialog.addEventListener('close',()=>keys.clear());
 function artPoint(event){
   const rect=streetCanvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
   const px=(event.clientX-rect.left)*dpr,py=(event.clientY-rect.top)*dpr,{S,x0,y0}=view0;
