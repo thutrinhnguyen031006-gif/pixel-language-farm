@@ -1,12 +1,12 @@
-/* Native-pixel drawing primitives and shared map dimensions. */
-const P={ink:'#1f1a24',sky:'#2b3440',back:'#36404d',back2:'#2f3844',hill:'#466338',hill2:'#3a5530',
-  walk:'#b9b2a6',walk2:'#a9a296',walkLine:'#968f83',curb:'#7d776d',road:'#3d4048',road2:'#44474f',lane:'#e8d4bc',
-  dirt:'#b38c6c',dirt2:'#a07a5c',grass:'#5b7a3f',grass2:'#6c8a4a',grass3:'#4f6c36',sand:'#d9c296',sea:'#366274',sea2:'#6ea1ad',
-  brick:'#8c4744',brick2:'#764036',mortar:'#5e302c',cream:'#e8d4bc',cream2:'#d1bfa5',teal:'#366274',teal2:'#6ea1ad',
-  white:'#e8e6df',white2:'#c9c6bd',wood:'#764d36',wood2:'#b38c6c',wood3:'#5a3a28',roof:'#a03d44',roof2:'#c77f6c',
-  glass:'#6ea1ad',glass2:'#bfdee1',glassDark:'#162935',green:'#466338',green2:'#899b68',green3:'#172c1a',leaf:'#5b7a3f',
-  gold:'#d58c38',gold2:'#fbd8a5',red:'#a12f2f',pink:'#c45a7a',pink2:'#edc4af',purple:'#3b2f55',purple2:'#7241a0',
-  blue:'#0e5caf',blue2:'#86acff',neon:'#f48e74',neon2:'#62c689',flat:'#5b5f68',flat2:'#6c707a',stone:'#9b9ea5',stone2:'#7a7d85'};
+/* Native-pixel drawing primitives and shared map dimensions - Concept Warm Palette */
+const P={ink:'#3d2616',sky:'#8ecae6',back:'#6ea8c9',back2:'#5c95b8',hill:'#68b856',hill2:'#539e43',
+  walk:'#e8d5b5',walk2:'#d6c09c',walkLine:'#b8a07c',curb:'#8c7965',road:'#595452',road2:'#66615f',lane:'#fffcf5',
+  dirt:'#c48141',dirt2:'#a86c36',grass:'#7ec45a',grass2:'#a6e079',grass3:'#5fa343',sand:'#f5d284',sea:'#65b8d9',sea2:'#96dcf0',
+  brick:'#d96448',brick2:'#b0443f',mortar:'#7d491e',cream:'#fcf2dc',cream2:'#e8d5b5',teal:'#5db899',teal2:'#9ee0be',
+  white:'#fffcf5',white2:'#e6e1d8',wood:'#c48141',wood2:'#e8b074',wood3:'#7d491e',roof:'#d96448',roof2:'#e89b3c',
+  glass:'#65b8d9',glass2:'#e8fbff',glassDark:'#2b4870',green:'#68b856',green2:'#a6e079',green3:'#45873e',leaf:'#68b856',
+  gold:'#f5c84c',gold2:'#ffe9a8',red:'#e0645a',pink:'#f5a8c6',pink2:'#ffd9e8',purple:'#8c75ab',purple2:'#b8a2d4',
+  blue:'#4a75ab',blue2:'#659fd9',neon:'#f5c84c',neon2:'#68b856',flat:'#8c857f',flat2:'#a69f95',stone:'#c2bbb0',stone2:'#8f887e'};
 const STREET={H:270,GROUND:122,WALK_TOP:122,WALK_BOT:160,ROAD_TOP:164,ROAD_BOT:216,LANE:189};
 
 /* ---------- Bút vẽ cơ bản ---------- */
