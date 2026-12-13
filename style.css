@@ -1,236 +1,252 @@
-/* Font pixel dễ đọc: VT323 cho chữ thường, số, khung chat; Pixelify Sans cho tiêu đề. Cả hai theo giấy phép SIL OFL. */
+/* Font pixel dễ đọc: VT323 cho chữ thường, số, khung chat; Pixelify Sans cho tiêu đề. */
 :root{--fs-xs:16px;--fs-sm:18px;--fs-md:20px;--fs-lg:24px;--fs-xl:32px}
 html{-webkit-font-smoothing:none;font-smooth:never}
-/* Bảng màu "Phố chiều": nền tím than, chữ kem, nhấn cam đất. */
+
+/* Bảng màu "Thung lũng Nắng Ấm" (Đồng bộ với Concept Pixel City & Farm) */
 :root{
-  --bg:#17131c;--sky:#2b2433;--header:#2b2433;--panel:#2b2433;--panel2:#3a3044;
-  --ink:#f2e8d6;--muted:#c9bba6;--border:#5a4a5e;--shadow:#0d0a10;
-  --strong-border:#0d0a10;--accent:#d58c38;--accent-hover:#e6a55a;
-  --accent-ink:#1f1a24;--seedbed:#5a3f2a;--soft:#466338;--hover:#4a3c55;
-  --success:#89c27a;--selected:#5a3f2a;--water:#366274;--focus:#fbd8a5;--map-bg:#17131c;--veil:#0d0a10b0;
+  --bg:#6da853;--sky:#8ecae6;--header:#c88a4b;--panel:#f7ebd2;--panel2:#ebd6b3;
+  --ink:#3d2616;--muted:#6e4f38;--border:#8c582c;--shadow:#3d2412;
+  --strong-border:#4a2c14;--accent:#e89b3c;--accent-hover:#f5b056;
+  --accent-ink:#2e1a0b;--seedbed:#b87d4b;--soft:#68a357;--hover:#f0dec0;
+  --success:#458b47;--selected:#e0b878;--water:#57a8c9;--focus:#f5b056;--map-bg:#73ad58;--veil:#2b1a0e99;
+  --wood-light:#e5a967;--wood-mid:#c48141;--wood-dark:#7d491e;--wood-rim:#42230c;
   --pixel:"Pixelify Sans",monospace;--body:"VT323",monospace;
-  color-scheme:dark
+  color-scheme:light
 }
-:root[data-period="night"]{--bg:#120f17;--panel:#241e2c;--panel2:#30283a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,var(--sky) 0,transparent 68%),var(--bg);font-size:var(--fs-md);line-height:1.6;font-family:var(--body);color:var(--ink);min-height:100vh}button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}a{color:inherit}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}button:disabled{opacity:.48;cursor:default}.wrap{width:min(1140px,calc(100% - 44px));margin:auto}.counters{display:flex;gap:6px}.counter,.language select{min-height:40px;background:var(--panel);border:1px solid var(--border);border-radius:3px;padding:5px 9px;font-weight:700}.counter{display:flex;align-items:center;gap:5px;white-space:nowrap}.counter canvas{width:21px}.language select{cursor:pointer}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}main{padding:28px 0 20px}.eyebrow{font-size:var(--fs-xs);letter-spacing:.16em;font-weight:800;color:var(--ink);margin:0 0 5px}h1,h2,h3,p{margin-top:0}h1{font-size:var(--fs-xl);margin:0;font-weight:800;line-height:1.17;letter-spacing:-.045em}.marker{position:absolute;transform:translate(-50%,-50%);background:var(--panel);color:var(--ink);border:2px solid var(--strong-border);box-shadow:0 3px var(--shadow);font-size:var(--fs-sm);padding:3px 8px;min-height:34px;font-weight:800;white-space:nowrap}.marker:hover,.marker:focus-visible{background:var(--accent-hover);color:var(--accent-ink);z-index:2}.marker:active{translate:0 2px;box-shadow:none}.quest,.note,.quest{padding:18px;border-top:4px solid var(--accent)}.quest h2{font-size:var(--fs-lg);line-height:1.25;margin:8px 0}.quest p,.note p{color:var(--muted);font-size:var(--fs-sm);margin-bottom:13px}.quest .eyebrow{color:var(--ink);font-size:var(--fs-xs)}.steps{list-style:none;padding:0;margin:0 0 15px;display:grid;gap:7px}.steps li{font-size:var(--fs-sm);color:var(--muted);display:flex;gap:8px}.steps .done{color:var(--success)}.note{margin-top:14px;display:flex;gap:9px;padding:13px;align-items:start}.note canvas{width:43px;flex:none;background:var(--soft)}.note p{margin:3px 0 0}.small:hover{background:var(--hover)}canvas{image-rendering:pixelated}footer{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:var(--fs-xs);margin-top:18px}footer a{text-underline-offset:3px}.action,.small,.choice,.plot{border:1px solid var(--border);min-height:44px;padding:8px 12px;font-weight:700;background:var(--panel);box-shadow:0 3px var(--shadow)}.action{background:var(--accent);color:var(--accent-ink);border-color:var(--strong-border)}.action:hover{background:var(--accent-hover)}.action:active,.choice:active,.plot:active{translate:0 2px;box-shadow:none}.wide{width:100%}dialog{color:var(--ink);background:var(--panel);border:2px solid var(--strong-border);box-shadow:0 6px 0 var(--shadow);padding:17px;width:min(520px,calc(100% - 24px));max-height:90dvh;overflow:auto}dialog::backdrop{background:var(--veil)}.dialog-head{display:flex;justify-content:space-between;margin-bottom:14px}.small{min-width:44px}.dialog-head button[hidden]{display:none}.dialog-head #close{margin-left:auto}#content h2{font-size:var(--fs-lg);margin-bottom:5px;line-height:1.3}#content p{color:var(--muted);margin-bottom:12px}.choices,.trade,.plots{display:grid;gap:9px;margin:12px 0}.plots,.trade{grid-template-columns:1fr 1fr}.plot{display:grid;justify-items:center;background:var(--seedbed);border-color:var(--border);gap:4px}.plot canvas{width:45px}.choice{text-align:left}.choice:hover{background:var(--hover)}#content .feedback{min-height:24px;color:var(--ink)}.portrait{display:flex;gap:12px;align-items:center}.portrait canvas{width:56px;background:var(--soft);border:1px solid var(--border)}.mini-score{color:var(--ink);font-weight:700}.selectrow{display:flex;flex-wrap:wrap;gap:8px}.selectrow button[aria-pressed=true]{background:var(--selected);color:var(--ink)}.words{padding-left:19px}.words li{margin:6px 0}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:3;max-width:90%;width:max-content;background:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:0 3px var(--shadow);padding:7px 12px;pointer-events:none}#toast:empty{display:none}
-@media(max-width:760px){.wrap{width:calc(100% - 28px)}.counter,.language select{font-size:var(--fs-xs);min-height:34px;padding:3px 6px}.counter canvas{width:16px}main{padding-top:19px}.marker{min-height:44px;padding-inline:5px}.note{margin-top:8px}}
-@media(max-width:355px){.marker{font-size:var(--fs-xs)}.language select{max-width:92px}.counter{gap:2px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root[data-period="night"]{
+  --bg:#1c2638;--sky:#26354d;--panel:#e8d9be;--panel2:#d6c3a3;--map-bg:#1c2638
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,var(--sky) 0,transparent 70%),var(--bg);font-size:var(--fs-md);line-height:1.4;font-family:var(--body);color:var(--ink);min-height:100vh}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:disabled{opacity:.48;cursor:default}
+
+.wrap{width:min(1140px,calc(100% - 44px));margin:auto}
+.counters{display:flex;gap:6px}
+.counter,.language select{min-height:36px;background:var(--panel);border:2px solid var(--wood-rim);border-radius:6px;padding:3px 9px;font-weight:700;color:var(--ink)}
+.counter{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.counter canvas{width:20px}
+.language select{cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+h1,h2,h3,p{margin-top:0}
+h1,h2,#content h2,#content h3,.place-label b,.chat-name{font-family:var(--pixel);letter-spacing:0;font-weight:600}
+
+/* Biển gỗ địa điểm trên bản đồ */
+.marker{
+  position:absolute;transform:translate(-50%,-50%);
+  background:#fff6e3ee;color:#4a2c14;
+  border:2px solid #5e3719;border-radius:6px;
+  box-shadow:0 3px 0 #3d241266;
+  font-size:var(--fs-xs);padding:2px 7px;min-height:26px;font-weight:800;white-space:nowrap
+}
+.marker:hover,.marker:focus-visible{background:#ffe09e;color:#2e1a0b;z-index:3;transform:translate(-50%,-54%)}
+.marker:active{translate:0 2px;box-shadow:none}
+
+canvas{image-rendering:pixelated}
+
+/* Nút bấm phong cách gỗ & giấy da */
+.action,.small,.choice,.plot{
+  border:2px solid var(--wood-rim);
+  box-shadow:inset 0 2px 0 #ffffff88, 0 3px 0 var(--shadow);
+  min-height:42px;padding:6px 12px;font-weight:700;
+  background:var(--panel2);color:var(--ink);border-radius:6px
+}
+.action{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 2px 0 #ffe2a8, 0 3px 0 var(--shadow)}
+.action:hover{background:var(--accent-hover)}
+.small:hover,.choice:hover{background:var(--hover)}
+.action:active,.choice:active,.plot:active,.small:active{translate:0 2px;box-shadow:none}
+.wide{width:100%}
+
+/* Hộp thoại (Dialog) khung gỗ sồi ấm áp */
+dialog{
+  color:var(--ink);background:var(--panel);
+  border:4px solid var(--wood-rim);
+  box-shadow:inset 0 0 0 3px var(--wood-mid), 0 10px 24px #1f120988;
+  border-radius:12px;padding:18px;
+  width:min(540px,calc(100% - 24px));
+  max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+dialog::backdrop{background:var(--veil)}
+.dialog-head{display:flex;justify-content:space-between;margin-bottom:12px;border-bottom:2px dashed #c4a882;padding-bottom:8px}
+.small{min-width:42px;min-height:36px;padding:4px 10px}
+.dialog-head button[hidden]{display:none}
+.dialog-head #close{margin-left:auto;background:#e0645a;color:#fff;box-shadow:inset 0 2px 0 #ff9e96, 0 2px 0 var(--shadow)}
+#content h2{font-size:var(--fs-lg);margin-bottom:6px;line-height:1.25;color:#4a2c14}
+#content h3{font-size:var(--fs-md);margin:14px 0 6px;color:#5e3719}
+#content p{color:var(--muted);margin-bottom:10px}
+
+.choices,.trade,.plots{display:grid;gap:9px;margin:12px 0}
+.plots,.trade{grid-template-columns:1fr 1fr}
+.plot{display:grid;justify-items:center;background:var(--seedbed);color:#fff8eb;gap:4px}
+.plot canvas{width:45px}
+.choice{text-align:left}
+#content .feedback{min-height:24px;color:var(--ink);font-weight:700}
+.portrait{display:flex;gap:12px;align-items:center}
+.portrait canvas{width:56px;background:var(--soft);border:2px solid var(--wood-rim);border-radius:6px}
+.mini-score{color:var(--ink);font-weight:700}
+.selectrow{display:flex;flex-wrap:wrap;gap:8px}
+.selectrow button[aria-pressed=true]{background:var(--selected);color:var(--ink);border-color:var(--wood-rim)}
+.words{padding-left:19px}
+.words li{margin:6px 0}
+
+#toast{
+  position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:5;
+  max-width:90%;width:max-content;
+  background:#fff6e3;color:#3d2616;font-weight:700;
+  border:3px solid var(--wood-rim);border-radius:8px;
+  box-shadow:inset 0 0 0 2px var(--accent), 0 4px 0 #2e1a0b88;
+  padding:6px 14px;pointer-events:none
+}
+#toast:empty{display:none}
+
 .study-actions{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
 .study-pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0}
 .study-pager span{color:var(--muted);white-space:nowrap}
 #content .lesson-source{font-size:var(--fs-xs);margin:0}
 
-.village-time{display:flex;align-items:center;gap:8px}
-.clock-mark{width:27px;flex:none}
-.time-info{display:grid;line-height:1.2;white-space:nowrap}
-.time-info time{font-weight:800;font-size:var(--fs-md);font-variant-numeric:tabular-nums}
-.time-info span{font-size:var(--fs-xs);color:var(--muted)}
-.period-select{font:inherit;font-size:var(--fs-sm);font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--border);min-height:38px;padding:4px 6px}
-.marker.home{background:var(--hover)}
-.marker.market{background:var(--accent);color:var(--accent-ink)}
-.marker.warehouse{background:var(--soft)}
-.marker.farm{background:var(--selected)}
-.marker.square{background:var(--seedbed)}
-.marker:is(:hover,:focus-visible){background:var(--accent-hover);color:var(--accent-ink)}
-@media(max-width:500px){
-  .village-time{gap:5px}.clock-mark{width:20px}.time-info time{font-size:var(--fs-sm)}.period-select{font-size:var(--fs-xs);min-height:44px}
+.village-time{display:flex;align-items:center;gap:6px}
+.clock-mark{width:24px;flex:none}
+.time-info{display:grid;line-height:1.1;white-space:nowrap}
+.time-info time{font-weight:800;font-size:var(--fs-md);font-variant-numeric:tabular-nums;color:#3d2616}
+.time-info span{font-size:var(--fs-xs);color:#6e4f38}
+.period-select{font:inherit;font-size:var(--fs-sm);font-weight:700;color:var(--ink);background:var(--panel);border:2px solid var(--wood-rim);border-radius:6px;min-height:34px;padding:2px 6px}
 
+/* ===== Khung Game Chính & HUD Phong Cách Gỗ Concept ===== */
+.world-stage{
+  position:fixed;inset:0;padding:0;isolation:isolate;overflow:hidden;--world-zoom:1;
+  --game-top:max(10px,env(safe-area-inset-top));
+  --game-right:max(10px,env(safe-area-inset-right));
+  --game-bottom:max(10px,env(safe-area-inset-bottom));
+  --game-left:max(10px,env(safe-area-inset-left));
+  background:var(--map-bg);
 }
-@media(max-width:380px){.clock-mark{display:none}.period-select{max-width:88px}}
+.street{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:pointer;image-rendering:pixelated}
+.scene-transition{position:absolute;inset:0;background:#2b1a0e;opacity:0;pointer-events:none;z-index:4}
 
-/* The village fills the viewport; the camera moves the plane behind its HUD. */
-.world-stage{position:fixed;inset:0;padding:0;isolation:isolate;background:var(--map-bg);overflow:hidden;--world-zoom:1}
-.world-viewport,.world-plane{position:absolute;inset:0;touch-action:none;user-select:none}
-.world-viewport{overflow:hidden}
-.world-plane{width:592px;height:480px;transform-origin:0 0;will-change:transform}
-.world-plane #map{display:block;width:592px;height:480px}
-#actors{position:absolute;inset:0;pointer-events:none;isolation:isolate}
-.actor{position:absolute;width:20px;height:24px;transform:translate(-50%,-100%);image-rendering:pixelated}
-.actor.cat{width:20px;height:14px}
-.actor-name{position:absolute;transform:translate(-50%,-100%) scale(calc(1 / var(--world-zoom)));transform-origin:50% 100%;white-space:nowrap;padding:1px 4px;font-size:var(--fs-xs);font-weight:800;color:#5A4E72;background:#F8F5EE;border:1px solid #B8A6C2}
-.actor-name.hero-name{background:#F8EAC6}
-.destination{position:absolute;width:9px;height:7px;border:1px dashed #5A4E72;background:#F8F5EE8f;transform:translate(-50%,-50%);pointer-events:none}
-.world-plane .marker{left:var(--marker-x);top:var(--marker-y);transform:translate(-50%,-50%) scale(calc(1 / var(--world-zoom)));min-height:36px;z-index:1;font-size:var(--fs-sm);padding:4px 8px}
-.marker.garden{background:var(--selected)}
-.marker.dock{background:var(--water)}
-.world-hud{position:absolute;z-index:2;left:14px;right:14px;top:14px;display:flex;align-items:center;gap:8px;pointer-events:none}
-.world-hud>*{pointer-events:auto}
-.hud-panel,.hud-button,.dpad button,.world-hud .language select{background:var(--panel);color:var(--ink);border:1px solid var(--strong-border);box-shadow:0 3px var(--shadow)}
-.world-brand{display:flex;gap:8px;align-items:center;padding:7px 11px;margin-right:auto}
-.world-brand canvas{width:35px}
-.world-brand h1{font-size:var(--fs-xl);line-height:1;font-family:var(--pixel);white-space:nowrap;letter-spacing:0}
-.world-brand p{margin:3px 0 0;font-size:var(--fs-xs);letter-spacing:.08em;font-weight:800;white-space:nowrap}
-.world-hud .counters{padding:2px;gap:0}
-.world-hud .counter{border:0;min-height:39px;padding-inline:7px}
-.world-hud .village-time{padding:2px 5px;min-height:45px}
-.world-hud .period-select{border:0;min-height:38px}
-.world-hud .language select{min-height:45px}
-.world-tools{position:absolute;right:14px;top:83px;z-index:2;display:grid;gap:8px}
-.hud-button{display:grid;justify-items:center;align-content:center;min-width:80px;min-height:54px;padding:4px 7px;font-size:var(--fs-xs);font-weight:800}
-.hud-button canvas{width:24px}
-.hud-button:hover,.dpad button:hover,.dpad button.is-held{background:var(--hover)}
-.world-bottom{position:absolute;z-index:2;inset:auto 14px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none}
-.world-bottom>*{pointer-events:auto}
-.dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:3px;touch-action:none;user-select:none}
-.dpad button{padding:0;font-weight:800;touch-action:none}
-.dpad button[data-move="up"]{grid-column:2}
-.dpad button[data-move="left"]{grid-row:2;grid-column:1}
-.dpad button[data-move="down"]{grid-row:2;grid-column:2}
-.dpad button[data-move="right"]{grid-row:2;grid-column:3}
-.world-hint{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 10px;padding:6px 9px;font-size:var(--fs-xs);text-align:right}
-.world-hint a{text-underline-offset:3px}
-.world-hint span{color:var(--muted)}
-dialog[open]{animation:location-popup .22s cubic-bezier(.16,.8,.28,1) both}
-dialog[open]::backdrop{animation:backdrop-in .2s ease-out both}
-@keyframes location-popup{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+/* Khung gỗ chạm khắc đồng bộ cho toàn bộ HUD */
+.hud-panel,.who,.place-label,.chatbox,.minimap,.hud-button{
+  background:linear-gradient(180deg, #f9eed7 0%, #edd9b4 100%);
+  border:3px solid var(--wood-rim);
+  box-shadow:inset 0 0 0 2px var(--wood-mid), 0 3px 0 #2e1a0b66;
+  border-radius:8px;
+  color:var(--ink);
+}
+
+.hud-top{position:absolute;left:var(--game-left);right:var(--game-right);top:var(--game-top);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:2}
+.hud-top>*{pointer-events:auto}
+
+/* Thẻ nhân vật góc trái trên */
+.who{display:flex;gap:8px;align-items:center;padding:5px 10px 5px 6px;min-width:0}
+.who canvas{width:42px;height:52px;background:#8ecae6;border:2px solid var(--wood-rim);border-radius:5px;flex:none}
+.who b{display:block;font-size:var(--fs-md);line-height:1.05;color:#3d2616}
+.who span{display:block;font-size:var(--fs-xs);color:#6e4f38;line-height:1.1}
+.who .bar{width:120px;height:8px;background:#7d491e;border:2px solid var(--wood-rim);border-radius:4px;margin-top:3px;position:relative;overflow:hidden}
+.who .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#57a8c9,#80d0f0)}
+.who #chapter{margin:2px 0 0;font-size:var(--fs-xs);color:#9e531e;font-weight:700;line-height:1;white-space:nowrap}
+
+/* Biển tên khu vực ở giữa trên */
+.place-label{
+  text-align:center;padding:4px 16px;line-height:1.1;
+  background:linear-gradient(180deg, #d99752 0%, #b87333 100%);
+  box-shadow:inset 0 0 0 2px #f2be7e, 0 3px 0 #2e1a0b66;
+}
+.place-label b{display:block;font-size:var(--fs-lg);color:#fff9eb;text-shadow:1px 2px 0 #4a2c14;white-space:nowrap}
+.place-label span{font-size:var(--fs-xs);color:#fff0d4}
+
+/* Cụm tài nguyên, thời gian & Minimap góc phải trên */
+.hud-right{display:grid;gap:6px;justify-items:end}
+.hud-right .counters{display:flex;gap:5px;padding:0;background:none;border:0;box-shadow:none}
+.counter,.language select,.period-select{
+  background:linear-gradient(180deg, #f9eed7 0%, #edd9b4 100%);
+  border:2px solid var(--wood-rim);
+  box-shadow:inset 0 0 0 2px var(--wood-mid), 0 2px 0 #2e1a0b55;
+  color:var(--ink);min-height:34px;padding:2px 8px;font-size:var(--fs-sm);border-radius:6px
+}
+.village-time{padding:2px 8px}
+.minimap{
+  width:156px;height:44px;display:block;
+  border-width:3px;border-radius:8px;
+  background:#7cb85c;
+}
+
+/* Thanh công cụ bên trái */
+.world-dock{display:contents}
+.world-tools{
+  position:absolute;left:var(--game-left);right:auto;top:calc(var(--game-top) + 86px);
+  display:grid;gap:6px;z-index:2;max-height:calc(100dvh - var(--game-top) - var(--game-bottom) - 96px);
+}
+.hud-button{
+  display:flex;align-items:center;gap:7px;min-width:0;min-height:38px;
+  padding:3px 12px 3px 7px;font-size:var(--fs-sm);font-weight:700;
+  background:linear-gradient(180deg, #d99752 0%, #bd7838 100%);
+  box-shadow:inset 0 0 0 2px #f2be7e, 0 3px 0 #2e1a0b66;
+  color:#fff9eb;text-shadow:1px 1px 0 #4a2c14;
+  justify-content:flex-start;transition:transform .08s ease
+}
+.hud-button canvas{width:20px;filter:drop-shadow(1px 1px 0 #4a2c14)}
+.hud-button:hover{background:linear-gradient(180deg, #e8aa66 0%, #cc8643 100%);transform:translateX(2px)}
+.hud-button.is-active{background:linear-gradient(180deg, #68a357 0%, #4b823c 100%);box-shadow:inset 0 0 0 2px #a3d98f, 0 3px 0 #2e1a0b66}
+
+/* Khung hội thoại & Thẻ từ vựng phía dưới */
+.chatbox{
+  position:absolute;bottom:var(--game-bottom);left:50%;translate:-50% 0;
+  width:min(740px,calc(100% - var(--game-left) - var(--game-right)));
+  max-height:min(32dvh,136px);overflow:auto;overscroll-behavior:contain;
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  z-index:2;background:#fff8ebfa;border-width:3px;border-radius:12px;
+  box-shadow:inset 0 0 0 2px var(--wood-mid), 0 5px 16px #2b1a0e66;
+}
+.chatbox[hidden]{display:none}
+.chatbox canvas{width:44px;aspect-ratio:4/5;background:#7cb85c;border:2px solid var(--wood-rim);border-radius:6px;flex:none}
+.chat-body{flex:1;display:flex;flex-direction:column;min-width:0;gap:2px}
+.chat-name{color:#b84a39;font-size:var(--fs-md);line-height:1.1}
+.chat-line{font-size:calc(var(--fs-md) + 4px);line-height:1.15;color:#2e1a0b;font-weight:700;overflow-wrap:anywhere}
+.chat-sub{color:#6e4f38;font-size:var(--fs-sm);line-height:1.15}
+.chat-actions{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;max-width:50%}
+.chat-actions button{min-height:42px;padding:2px 12px;font-size:var(--fs-sm);border:2px solid var(--wood-rim);box-shadow:inset 0 2px 0 #ffffff88, 0 2px 0 var(--shadow);background:var(--panel2);color:var(--ink);border-radius:6px;font-weight:700}
+.chat-actions .action{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 2px 0 #ffe2a8, 0 2px 0 var(--shadow)}
+
+dialog[open]{animation:location-popup .2s cubic-bezier(.16,.8,.28,1) both}
+dialog[open]::backdrop{animation:backdrop-in .18s ease-out both}
+@keyframes location-popup{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
 @keyframes backdrop-in{from{opacity:0}to{opacity:1}}
-.location-scene{display:block;width:100%;height:110px;object-fit:cover;border:1px solid var(--border);margin-bottom:12px}
-.avatar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.avatar-option{display:grid;justify-items:center;gap:3px;text-align:center}
-.avatar-option[aria-pressed=true]{background:var(--selected);border-color:var(--strong-border)}
-.avatar-option canvas{width:48px;height:60px}
-.travel-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media(max-width:700px){
-  .world-hud{left:8px;right:8px;top:8px;gap:5px;flex-wrap:wrap}
-  .world-brand{padding:6px;gap:4px}.world-brand canvas{width:26px}.world-brand h1{font-size:var(--fs-lg)}.world-brand p{font-size:var(--fs-xs)}
-  .world-hud .counter{padding-inline:4px;min-height:32px}.world-hud .village-time{min-height:35px;padding-inline:4px}
-  .world-hud .language select,.world-hud .period-select{min-height:34px}
-  .world-tools{right:8px;top:101px;gap:6px}.hud-button{min-width:60px;min-height:48px;font-size:var(--fs-xs);padding:3px}
-  .world-plane .marker{min-height:42px;font-size:var(--fs-xs)}
-  .world-bottom{left:8px;right:8px;bottom:12px}.world-hint{max-width:142px}
-}
-@media(max-width:380px){.world-hud .language{order:5}.world-hud .village-time{order:4}}
-@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop{animation:none}}
+
+/* Các thành phần bên trong Dialog */
+.location-scene{display:block;width:100%;height:auto;max-height:180px;object-fit:contain;background:#8ecae6;border:2px solid var(--wood-rim);border-radius:8px;margin-bottom:12px}
+.region-map{display:block;width:100%;height:auto;border:2px solid var(--wood-rim);border-radius:8px;margin:4px 0 10px}
+.region-list .choice{display:grid;gap:0}
+.region-list small{color:var(--muted);font-size:var(--fs-xs);line-height:1.1}
 .steps div{font-size:var(--fs-sm);color:var(--muted)}
-.steps div.done{color:var(--success)}
-.location-scene{image-rendering:pixelated;object-position:center}
+.steps div.done{color:var(--success);font-weight:700}
 
-/* Rounded UI frames over the crisp pixel art. */
-.hud-panel,.hud-button,.dpad button,.world-hud .language select,.period-select,
-.marker,.action,.choice,.small,.plot,.counter,.actor-name,.destination{border-radius:9px}
-dialog{border-radius:18px;box-shadow:0 8px 24px #1a132648;overscroll-behavior:contain}
-.hud-panel,.hud-button,.dpad button{box-shadow:0 3px 0 color-mix(in srgb,var(--shadow) 80%,transparent)}
-.world-tools{max-height:calc(100dvh - 213px);overflow:auto;scrollbar-width:thin;padding:2px 2px 5px}
-.hud-button{border-radius:12px}
-.world-hud .counter{border-radius:7px}
-.actor-name{border-radius:5px}
-.friend-name{background:#A0E6EA;color:#233851}
-.world-hint{padding:6px 10px}
-.scene-sign{position:absolute;top:80px;left:14px;z-index:2;display:grid;padding:6px 11px;line-height:1.3}
-.scene-sign span{color:var(--muted);font-size:var(--fs-xs)}
-.school-marker{background:var(--panel);border-color:var(--house-swatch);border-width:3px}
-.world-plane .room-marker{max-width:121px;min-width:72px;white-space:normal;text-wrap:balance;background:var(--panel);line-height:1.2}
-.room-door{background:var(--accent);color:var(--accent-ink)}
-.house-list,.friend-list{display:grid;gap:8px;margin:12px 0}
-.house-link{border-left:7px solid var(--house-swatch)}
-.house-link small{display:block;font-weight:500;color:var(--muted);margin-top:3px}
-.friend-field{display:grid;margin:10px 0 6px;gap:4px;font-size:var(--fs-sm);font-weight:700}
-.friend-field input{width:100%;min-width:0;padding:8px 10px;min-height:41px;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid var(--border);font:inherit;font-size:var(--fs-md)}
-.friend-status{color:var(--success);font-size:var(--fs-sm);margin:4px 0 10px}
-.friend-list div{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
-.friend-list div+div{border-top:1px solid var(--border);padding-top:5px}
-#content:has(.friend-field)>.small{margin:0 4px 6px 0}
-#content:has(.friend-field)>h3{margin:15px 0 0}
-@media(max-width:700px){
-  .scene-sign{top:111px;left:8px;max-width:calc(100% - 90px);font-size:var(--fs-sm)}
-  .world-tools{gap:4px}
-  .hud-button{min-height:44px}
-  .hud-button canvas{width:21px}
-  #room-exit span[aria-hidden]{font-size:var(--fs-md);line-height:1}
-  .room-marker{font-size:var(--fs-xs)!important}
-}
-
-[hidden]{display:none!important}
-
-@media(max-width:700px){
-  .world-stage[data-scene]:not([data-scene="village"]) .world-tools [data-place="travel"],
-  .world-stage[data-scene]:not([data-scene="village"]) .world-tools [data-place="quests"],
-  .world-stage[data-scene]:not([data-scene="village"]) .world-tools [data-place="study"]{display:none}
-  .world-plane .room-marker{max-width:104px}
-}
-
-/* Direction glyphs use the HUD color on every platform. */
-.dpad button{display:grid;place-items:center}
-.dpad button span{width:0;height:0;border-right:5px solid transparent;border-left:5px solid transparent;border-bottom:8px solid currentColor}
-.dpad button[data-move="right"] span{rotate:90deg}
-.dpad button[data-move="down"] span{rotate:180deg}
-.dpad button[data-move="left"] span{rotate:-90deg}
-.location-scene{height:auto;aspect-ratio:150 / 76}
-
-/* Town traffic and conversation badges share the map's scale and depth. */
-.actor.town-person{width:24px;height:30px}
-.actor.town-vehicle{width:43px;height:28px}
-.actor.town-animal{width:20px;height:18px}
-:root[data-period="night"] .actor.town-person,
-:root[data-period="night"] .actor.town-vehicle,
-:root[data-period="night"] .actor.town-animal{filter:brightness(.76) saturate(.92)}
-.npc-hit{position:absolute;transform:translate(-50%,-100%) scale(calc(1 / var(--world-zoom)));transform-origin:50% 100%;z-index:1;max-width:145px;white-space:nowrap;background:#F4E6CBEF;color:#584258;border:1px solid #A18379;border-radius:8px;font-size:var(--fs-xs);font-weight:800;padding:3px 6px}
-.npc-hit:hover,.npc-hit:focus-visible,.npc-hit.is-speaking{background:#F7DDA8;color:#413347;z-index:3}
-.npc-hit.is-quiet:not(.is-speaking):not(:focus-visible):not(:hover){opacity:.16}
-.scene-transition{position:absolute;inset:0;z-index:4;pointer-events:none;background:#312744;opacity:0}
-.story-portrait{width:72px;height:auto;float:right;image-rendering:pixelated;margin:-5px 0 8px 8px}
-.town-chat{display:grid;gap:8px;clear:both;margin:10px 0}
-.town-chat>div{max-width:92%;padding:8px 11px;border:1px solid var(--border);border-radius:12px;background:var(--seedbed)}
-.town-chat .chat-player{justify-self:end;background:var(--soft)}
-#content .town-chat p{margin:3px 0;color:var(--ink)}
-.animal-list{display:grid;gap:8px;margin:10px 0}
-.animal-card{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:6px;background:var(--seedbed)}
-.animal-card canvas{width:48px}
-.animal-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.animal-controls button{font-size:var(--fs-sm);padding:4px 6px}
-#dialog-toast:not(:empty){position:sticky;bottom:0;margin-top:8px;padding:7px 10px;background:var(--accent);color:var(--accent-ink);border-radius:8px;font-weight:700;z-index:1}
-@media(max-width:700px){
-  .npc-hit{font-size:var(--fs-xs)}
-  .world-hud .world-brand p{max-width:138px;overflow:hidden;text-overflow:ellipsis}
-  .world-stage[data-scene]:not([data-scene="village"]) .world-tools [data-place="ranch"]{display:none}
-}
-.actor:not(.cat):not([class*="town-"]){width:24px;height:30px}
-/* Học trong vườn: nút loa, chọn hạt, ôn tập */
-.speak{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
-.speak canvas{width:18px}
-.words .speak{margin-left:8px;min-height:32px;min-width:32px;padding:3px 6px}
-.listen-row{margin:2px 0 6px}
-.seed-picker{margin:10px 0}
-.seed-picker button{display:inline-flex;align-items:center;gap:6px}
-.seed-picker canvas{width:20px}
-.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
-.stat{padding:6px 10px;border:1px solid var(--border);border-radius:9px;background:var(--seedbed);font-weight:700}
-.mastery{display:grid;gap:10px;margin:10px 0 16px}
-.mastery-row{display:grid;gap:4px;font-size:var(--fs-sm)}
-.bar{height:10px;background:var(--soft);border:1px solid var(--border);border-radius:6px;overflow:hidden}
-.bar span{display:block;height:100%;background:var(--accent)}
-#content .say-term{font-size:var(--fs-lg);font-weight:800;color:var(--ink);margin:6px 0 2px}
-/* ---------- Giao diện Avatar + Township ---------- */
-/* Nhãn địa điểm: biển gỗ nhỏ, mờ, nằm dưới nhân vật (nhân vật ở lớp 1000+). */
-.world-plane .marker{z-index:1;opacity:.72;min-height:0;padding:2px 6px;font-size:var(--fs-xs);background:#fff3dccc;color:#5a3e2b;border:1px solid #8a5a3c;box-shadow:0 2px #8a5a3c55;border-radius:4px}
-.world-plane .marker:is(:hover,:focus-visible){opacity:1;z-index:3;background:#ffe3a8}
-.npc-hit{z-index:2}
-.actor-name{z-index:auto}
-#content h3{font-size:var(--fs-md);margin:14px 0 6px}
-/* Tủ đồ */
+/* Tủ đồ, Ruộng, Nhà máy & Đơn hàng */
 .wardrobe-stage{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:6px 0 10px}
-.wardrobe-preview{display:flex;gap:8px;padding:8px 10px;background:var(--seedbed);border:1px solid var(--border);border-radius:9px}
+.wardrobe-preview{display:flex;gap:8px;padding:8px 10px;background:var(--soft);border:2px solid var(--wood-rim);border-radius:8px}
 .wardrobe-preview canvas{width:72px;height:90px}
 .wardrobe-name{display:grid;gap:4px;font-size:var(--fs-sm)}
-.wardrobe-name input{font:inherit;font-size:var(--fs-md);padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);min-width:0;width:12em}
+.wardrobe-name input{font:inherit;font-size:var(--fs-md);padding:6px 8px;border:2px solid var(--wood-rim);border-radius:6px;background:#fff;color:var(--ink);min-width:0;width:12em}
 .wardrobe-tabs{margin:8px 0}
 .wardrobe-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .wardrobe-item{display:grid;justify-items:center;gap:2px;text-align:center;font-size:var(--fs-sm)}
 .wardrobe-item canvas{width:48px;height:60px}
-.wardrobe-item[aria-pressed=true]{background:var(--selected);border-color:var(--strong-border);outline:2px solid var(--strong-border)}
+.wardrobe-item[aria-pressed=true]{background:var(--selected);border-color:var(--wood-rim);outline:2px solid var(--accent)}
 .wardrobe-item.swatch{min-height:44px;background:var(--swatch)}
-/* Ruộng */
+
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
-.field{display:grid;justify-items:center;gap:4px;padding:8px;background:#b98a5e;color:#fff6e6;border:1px solid #6b4630;border-radius:9px;box-shadow:inset 0 0 0 2px #a1734c,0 3px var(--shadow);font-size:var(--fs-sm)}
-.field strong{font-weight:400}
+.field{display:grid;justify-items:center;gap:4px;padding:8px;background:#b98a5e;color:#fff8eb;border:2px solid #5e3719;border-radius:8px;box-shadow:inset 0 0 0 2px #a1734c,0 3px 0 #3d241266;font-size:var(--fs-sm)}
+.field strong{font-weight:700}
 .field canvas{width:40px;height:40px}
-.field.is-ready{background:#c9a24f;box-shadow:inset 0 0 0 2px #f5c84c,0 3px var(--shadow)}
+.field.is-ready{background:#d4a348;box-shadow:inset 0 0 0 2px #ffe082,0 3px 0 #3d241266}
 .field .small,.field .action{min-height:36px;padding:4px 8px;font-size:var(--fs-sm);color:var(--ink)}
-.field-buy{min-height:96px;border-style:dashed}
-.timer{font-variant-numeric:tabular-nums}
-/* Nhà máy, kho, đơn hàng */
-.factory{padding:4px 10px 10px;margin:8px 0;border:1px solid var(--border);border-radius:9px;background:var(--seedbed)}
+.field-buy{min-height:96px;border-style:dashed;background:#ebd6b3;color:var(--ink)}
+
+.factory{padding:6px 10px 10px;margin:8px 0;border:2px solid var(--wood-rim);border-radius:8px;background:var(--panel2)}
 .factory.is-locked{opacity:.55}
 .recipes{display:grid;gap:6px}
 .recipes .choice{font-size:var(--fs-sm)}
@@ -238,87 +254,40 @@ dialog{border-radius:18px;box-shadow:0 8px 24px #1a132648;overscroll-behavior:co
 .barn-item{display:flex;align-items:center;gap:8px}
 .barn-item canvas{width:28px;height:28px}
 .orders{display:grid;gap:10px;margin:10px 0}
-.order{padding:10px;border:2px solid #8a5a3c;border-radius:9px;background:#fff3dc;color:#4a3328}
+.order{padding:10px;border:2px solid #8a5a3c;border-radius:8px;background:#fff8eb;color:#4a2c14}
 .order ul{margin:6px 0;padding-left:18px}
-.order li.have{color:#3f8c4f}
+.order li.have{color:#3f8c4f;font-weight:700}
 .order p{margin:4px 0!important;color:#6b5040!important}
 .order.is-waiting{border-style:dashed;opacity:.7}
-/* Lộ trình */
-.path-stage{margin:10px 0;padding:6px 10px 10px;border:1px solid var(--border);border-radius:9px}
+
+.path-stage{margin:10px 0;padding:6px 10px 10px;border:2px solid var(--wood-rim);border-radius:8px;background:var(--panel2)}
 .path-stage p{margin:0 0 8px!important}
 .path-units{display:grid;gap:6px}
 .path-unit{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
-.path-unit .unit-id{padding:1px 6px;border:1px solid var(--border);border-radius:5px;background:var(--seedbed)}
-.path-unit .stars{color:#c99a2e;letter-spacing:2px}
+.path-unit .unit-id{padding:1px 6px;border:1px solid var(--wood-rim);border-radius:5px;background:#fff8eb}
+.path-unit .stars{color:#d98a1c;letter-spacing:2px}
 
-/* ===== Phố đi ngang: khung phố, HUD và khung chat dưới cùng ===== */
-body{font-size:var(--fs-md);line-height:1.3}
-h1,h2,#content h2,#content h3,.place-label b,.chat-name{font-family:var(--pixel);letter-spacing:0;font-weight:600}
-.world-stage{
-  --game-top:max(8px,env(safe-area-inset-top));
-  --game-right:max(8px,env(safe-area-inset-right));
-  --game-bottom:max(8px,env(safe-area-inset-bottom));
-  --game-left:max(8px,env(safe-area-inset-left));
-  background:#17131c;
-}
-.street{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:pointer;image-rendering:pixelated}
-.scene-transition{position:absolute;inset:0;background:#0d0a10;opacity:0;pointer-events:none;z-index:4}
-.hud-panel,.who,.place-label,.chatbox,.minimap,.hud-button{background:#2b2433e8;border:2px solid #0d0a10;box-shadow:inset 0 0 0 2px #5a4a5e;border-radius:4px;color:var(--ink)}
-.hud-top{position:absolute;left:var(--game-left);right:var(--game-right);top:var(--game-top);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:2}
-.hud-top>*{pointer-events:auto}
-.who{display:flex;gap:8px;align-items:center;padding:5px 10px 5px 5px;min-width:0}
-.who canvas{width:42px;height:52px;background:#6ea1ad;border:2px solid #0d0a10;border-radius:3px;flex:none}
-.who b{display:block;font-size:var(--fs-md);line-height:1}
-.who span{display:block;font-size:var(--fs-xs);color:var(--muted);line-height:1.1}
-.who .bar{width:120px;height:7px;background:#1f1a24;border:1px solid #0d0a10;margin-top:3px;position:relative}
-.who .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#65a0ef}
-.who #chapter{margin:2px 0 0;font-size:var(--fs-xs);color:#fbd8a5;line-height:1;white-space:nowrap}
-.place-label{text-align:center;padding:3px 14px;line-height:1.05;background:#5a3f2ae8;box-shadow:inset 0 0 0 2px #8a6a4a}
-.place-label b{display:block;font-size:var(--fs-lg);color:#fbd8a5;white-space:nowrap}
-.place-label span{font-size:var(--fs-xs);color:var(--muted)}
-.hud-right{display:grid;gap:5px;justify-items:end}
-.hud-right .counters{display:flex;gap:4px;padding:2px;background:none;border:0;box-shadow:none}
-.counter,.language select,.period-select{background:#2b2433e8;border:2px solid #0d0a10;box-shadow:inset 0 0 0 2px #5a4a5e;color:var(--ink);min-height:32px;padding:1px 8px;font-size:var(--fs-sm);border-radius:4px}
-.village-time{padding:2px 6px}
-.time-info time{font-size:var(--fs-md)}
-.minimap{width:150px;height:30px;display:block}
-.world-dock{display:contents}
-.world-tools{
-  position:absolute;left:var(--game-left);right:auto;top:calc(var(--game-top) + 88px);
-  display:grid;gap:5px;z-index:2;max-height:calc(100dvh - var(--game-top) - var(--game-bottom) - 96px);
-}
-.hud-button{display:flex;align-items:center;gap:6px;min-width:0;min-height:36px;padding:2px 10px 2px 6px;font-size:var(--fs-sm);font-weight:400;background:#5a3f2ae8;box-shadow:inset 0 0 0 2px #8a6a4a;justify-content:flex-start}
-.hud-button canvas{width:20px}
-.hud-button:hover{background:#7a5636}
-.chatbox{
-  position:absolute;bottom:var(--game-bottom);left:50%;translate:-50% 0;
-  width:min(720px,calc(100% - var(--game-left) - var(--game-right)));
-  max-height:min(30dvh,128px);overflow:auto;overscroll-behavior:contain;
-  display:flex;align-items:center;gap:10px;padding:8px 12px;
-  z-index:2;background:#2b2433f2;border-width:3px;border-radius:12px;
-  box-shadow:inset 0 0 0 2px #6e5a72;
-}
-.chatbox[hidden]{display:none}
-.chatbox canvas{width:40px;aspect-ratio:4/5;background:#466338;border:2px solid #0d0a10;border-radius:3px;flex:none}
-.chat-body{flex:1;display:flex;flex-direction:column;min-width:0;gap:2px}
-.chat-name{color:#e47d6b;font-size:var(--fs-md);line-height:1}
-.chat-line{font-size:calc(var(--fs-md) + 4px);line-height:1.1;overflow-wrap:anywhere}
-.chat-sub{color:var(--muted);font-size:var(--fs-sm);line-height:1.1}
-.chat-actions{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;max-width:50%}
-.chat-actions button{min-height:44px;padding:2px 12px;font-size:var(--fs-sm);border:2px solid #0d0a10;box-shadow:inset 0 0 0 2px #5a4a5e;background:#3a3044;color:var(--ink);border-radius:3px}
-.chat-actions .action{background:#d58c38;color:#1f1a24;box-shadow:inset 0 0 0 2px #fbd8a5}
-.action,.small,.choice,.plot{border:2px solid #0d0a10;box-shadow:inset 0 0 0 2px #5a4a5e;background:var(--panel2);color:var(--ink);border-radius:3px;font-weight:400}
-.action{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 0 0 2px #fbd8a5}
-dialog{background:#2b2433;border:3px solid #0d0a10;box-shadow:inset 0 0 0 3px #6e5a72,0 8px 0 #0d0a10;border-radius:9px;color:var(--ink);
-  inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  max-width:calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)));
-  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
-}
-.region-map{display:block;width:100%;height:auto;border:2px solid #0d0a10;margin:4px 0 10px}
-.region-list .choice{display:grid;gap:0}
-.region-list small{color:var(--muted);font-size:var(--fs-xs);line-height:1.1}
-.location-scene{height:auto;max-height:180px;object-fit:contain;background:#162935}
-#toast{bottom:auto;top:110px;background:var(--accent);color:var(--accent-ink);border:2px solid #0d0a10}
+.speak{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.speak canvas{width:18px}
+.words .speak{margin-left:8px;min-height:32px;min-width:32px;padding:3px 6px}
+.stat-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.stat{padding:6px 10px;border:2px solid var(--wood-rim);border-radius:8px;background:var(--panel2);font-weight:700}
+.mastery{display:grid;gap:10px;margin:10px 0 16px}
+.mastery-row{display:grid;gap:4px;font-size:var(--fs-sm)}
+.bar{height:10px;background:#d6c3a3;border:2px solid var(--wood-rim);border-radius:6px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--success)}
+#content .say-term{font-size:var(--fs-lg);font-weight:800;color:#4a2c14;margin:6px 0 2px}
+
+.house-list,.friend-list{display:grid;gap:8px;margin:12px 0}
+.house-link{border-left:7px solid var(--house-swatch)}
+.house-link small{display:block;font-weight:500;color:var(--muted);margin-top:3px}
+.friend-field{display:grid;margin:10px 0 6px;gap:4px;font-size:var(--fs-sm);font-weight:700}
+.friend-field input{width:100%;min-width:0;padding:8px 10px;min-height:41px;border-radius:8px;background:#fff;color:var(--ink);border:2px solid var(--wood-rim);font:inherit;font-size:var(--fs-md)}
+.friend-status{color:var(--success);font-size:var(--fs-sm);margin:4px 0 10px}
+.friend-list div{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.friend-list div+div{border-top:1px solid #c4a882;padding-top:5px}
+
+/* Responsive cho Mobile & Màn hình ngang nhỏ */
 @media (max-width:760px), (orientation:landscape) and (max-height:560px){
   .world-dock{
     position:absolute;z-index:2;
@@ -329,7 +298,7 @@ dialog{background:#2b2433;border:3px solid #0d0a10;box-shadow:inset 0 0 0 3px #6
     position:static;display:flex;justify-content:safe center;gap:4px;
     max-height:none;overflow:auto;pointer-events:auto;padding:2px;
   }
-  .hud-button{flex:none;min-height:44px;padding:2px 8px;font-size:var(--fs-xs);white-space:nowrap}
+  .hud-button{flex:none;min-height:42px;padding:2px 8px;font-size:var(--fs-xs);white-space:nowrap}
   .chatbox{position:static;translate:none;width:min(100%,720px);justify-self:center;pointer-events:auto}
   .chat-name{font-size:16px}
   .chat-line{font-size:16px}
@@ -338,7 +307,7 @@ dialog{background:#2b2433;border:3px solid #0d0a10;box-shadow:inset 0 0 0 3px #6
   .who canvas{width:28px;height:35px}
   .who .bar{width:66px}
   .who #chapter,.minimap,.clock-mark{display:none}
-  .place-label{padding:3px 7px}
+  .place-label{padding:3px 8px}
   .place-label b{font-size:var(--fs-md);white-space:normal}
   .hud-right .counter{min-height:28px;padding:1px 4px}
   .hud-right .counter canvas{width:14px}
@@ -358,7 +327,6 @@ dialog{background:#2b2433;border:3px solid #0d0a10;box-shadow:inset 0 0 0 3px #6
 
 @media (orientation:landscape) and (max-height:560px){
   .hud-top{align-items:flex-start;gap:4px}
-  .hud-top,.world-tools,.chatbox{font-family:system-ui,sans-serif}
   .hud-right{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px}
   .who{padding:3px 6px;gap:4px;flex:none}
   .who b{max-width:10ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
@@ -372,9 +340,10 @@ dialog{background:#2b2433;border:3px solid #0d0a10;box-shadow:inset 0 0 0 3px #6
   .language select,.period-select{min-height:34px;padding:1px 4px}
   .chatbox{padding:5px 8px;max-height:min(24dvh,80px);align-items:safe center}
   .chatbox canvas{width:32px}
-  .world-tools{display:grid;grid-template-columns:repeat(8,minmax(54px,1fr));justify-content:normal}
+  .world-tools{display:grid;grid-template-columns:repeat(9,minmax(50px,1fr));justify-content:normal}
   .hud-button{flex-direction:column;justify-content:center;gap:2px;padding:2px;font-size:11px}
   .hud-button canvas{width:16px;flex:none}
   dialog{padding:10px}
   .dialog-head{margin-bottom:8px}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
