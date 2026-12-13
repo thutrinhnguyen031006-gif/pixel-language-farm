@@ -102,14 +102,14 @@ const MAPS={
       {id:'garden',kind:'garden',x:730,w:140,h:40,o:{sign:'GARDEN'}}],
     props:[['windmill',20],['haystack',262],['fence',410,24],['haystack',575],['tree',715],['bus',900],['tree',960]],
     npcs:[['rancher',350],['guest',780]],traffic:[['tractor','#d96448'],['pickup','#5db899'],['scooter','#f5c84c']]},
-  lang:{name:'Làng Mầm',sub:'Nông trại & Quảng trường',type:'rural',width:400,left:'dong',right:'choque',
+  lang:{name:'Làng Mầm',sub:'Nông trại & Quảng trường',type:'rural',width:640,left:'dong',right:'choque',
     buildings:[
       {id:'home',x:56,w:106,h:89},
       {id:'vocabulary',x:216,w:65,h:55},
       {id:'conversation',x:285,w:48,h:33},
       {id:'square',x:187,w:34,h:30}],
     hotspots:[{id:'orders',x:234},{id:'courtyard-stop',x:245}],
-    npcs:[['grandma',139,124],['student',171,149],['bookish',261,121]],traffic:[]},
+    npcs:[['grandma',185,155],['student',171,149],['bookish',525,176]],traffic:[]},
   choque:{name:'Chợ nông sản',sub:'Quảng trường Thị trấn',type:'rural',width:960,left:'lang',right:'pho',
     buildings:[
       {id:'market',kind:'stall',x:40,w:200,h:58,o:{sign:'FRESH APPLES'}},

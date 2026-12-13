@@ -87,6 +87,7 @@ const onCourtyard=()=>scene.type==='map'&&scene.id==='lang';
 const spawnX=Math.max(20,Math.min(MAPS[scene.id].width-20,Number(state.where?.x)||(onCourtyard()?265:150)));
 const savedY=Number(state.where?.courtY);
 const player={x:spawnX,y:onCourtyard()?(courtWalkable(spawnX,savedY)&&Number.isFinite(savedY)?savedY:235):146,direction:'down',frame:0};
+const kitten={x:player.x-14,y:player.y+3,direction:'down',frame:0};
 let camX=0,view0={S:1,y0:0,viewW:200,viewH:270,x0:0};
 let target=null,npcs=[],walkers=[],cars=[];
 let moving=false,walkTime=0,lastTime=0,night=false;
@@ -159,11 +160,17 @@ function switchMap(id,x){
   scene={type:'map',id};buildMap(id);populateMap(id);
   resetPosition(x,onCourtyard()?pavementY:146);snapCamera();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
 }
+// Shared entrances for lessons and the order board in the new courtyard.
+function entrance(mapId,id){
+  const aliases={vocabulary:'books',conversation:'cafe',orders:'square'};
+  const key=mapId==='lang'?(aliases[id]??id):id;
+  return buildMap(mapId).doors.find(d=>d.id===key);
+}
 function enterRoom(id){
   if(!ROOMS[id]){openView(id);return;}
   if(dialog.open)dialog.close();
   const from=scene.type==='map'?scene.id:placeMap[id]??scene.from;
-  const doorX=buildMap(from).doors.find(d=>d.id===id)?.x??player.x;
+  const doorX=entrance(from,id)?.x??player.x;
   scene={type:'room',id,from,doorX};roomId=id;roomTopicIndex=0;
   buildRoom(id);resetPosition(120,156);player.direction='up';
   measure();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
@@ -176,7 +183,7 @@ function leaveRoom(){
   const doorY=buildMap(from).doors.find(d=>d.x===doorX)?.y;
   resetPosition(doorX,doorY??STREET.WALK_TOP+14);snapCamera();playMapTransition();saveWhere();renderPlaceLabel();lastChatKey='';
 }
-const enterStudyHouse=id=>{if(placeMap[id]&&scene.type==='map'&&scene.id!==placeMap[id])switchMap(placeMap[id],buildMap(placeMap[id]).doors.find(d=>d.id===id).x);enterRoom(id);};
+const enterStudyHouse=id=>{if(placeMap[id]&&scene.type==='map'&&scene.id!==placeMap[id])switchMap(placeMap[id],entrance(placeMap[id],id)?.x??150);enterRoom(id);};
 const leaveStudyHouse=leaveRoom;
 function visitPlace(place){
   target=null;
@@ -189,7 +196,7 @@ function travelTownTo(place){
   if(scene.type==='room')leaveRoom();
   const mapId=placeMap[place];
   if(!mapId){openView(place);return;}
-  const door=buildMap(mapId).doors.find(d=>d.id===place);
+  const door=entrance(mapId,place);
   if(scene.id!==mapId){const W=MAPS[mapId].width;switchMap(mapId,Math.max(16,Math.min(W-16,door.x+(door.x<W/2?40:-40))));}
   setDestination({x:door.x,y:door.y??STREET.WALK_TOP+10,place});
 }
@@ -206,7 +213,7 @@ function goTo(x,y,place=null){setDestination({x,y,place});}
 
 /* ---------- Cập nhật mỗi khung hình ---------- */
 function bounds(){
-  return scene.type==='map'?{left:0,right:MAPS[scene.id].width,top:onCourtyard()?44:STREET.WALK_TOP+10,bottom:onCourtyard()?229:STREET.WALK_BOT-2}
+  return scene.type==='map'?{left:0,right:MAPS[scene.id].width,top:onCourtyard()?85:STREET.WALK_TOP+10,bottom:onCourtyard()?315:STREET.WALK_BOT-2}
     :{left:14,right:226,top:ROOM.WALL+16,bottom:ROOM.H-4};
 }
 function nearestDoor(){
@@ -429,65 +436,6 @@ function render(){
   }
 }
 
-    // Các thẻ từ vựng song ngữ luôn hiển thị tinh tế trên bản đồ như Hình 2
-    if (onCourtyard()) {
-      wordBubbles.push(['CARROT', 'CÀ RỐT', 115, 182]);
-      wordBubbles.push(['TOMATO', 'CÀ CHUA', 168, 198]);
-      wordBubbles.push(['WATERING CAN', 'BÌNH TƯỚI', 202, 208]);
-      wordBubbles.push(['FRESH APPLES!', 'TÁO TƯƠI!', 398, 232]);
-      wordBubbles.push(['FOUNTAIN', 'ĐÀI PHUN NƯỚC', 515, 195]);
-    }
-    const door=nearestDoor();
-    if(door){
-      const y=(door.y??STREET.GROUND)-26+Math.floor(performance.now()/250)%2;
-      R(ctx,door.x-3,y,7,2,'#f5c84c');R(ctx,door.x-2,y+2,5,2,'#f5c84c');R(ctx,door.x-1,y+4,3,2,'#f5c84c');
-      const w=placeWord(door.id);
-      wordBubbles.push([foreign(w).toUpperCase(),w[2].toUpperCase(),door.x,y-4]);
-    }
-
-    const actors=[];
-    for(const n of npcs){
-      actors.push({y:n.y,draw:()=>drawPerson(ctx,residentLooks[n.id],n.x,n.y,n.direction,n.frame),label:[fixedTownResidents[n.id]?.name,n.x,n.y-23,'npc']});
-    }
-    const nearN=nearestNpc();
-    if(nearN){
-      const info=fixedTownResidents[nearN.id],greet=npcGreetings[nearN.id]??[info.line,info.line,info.line];
-      wordBubbles.push([foreign(greet),greet[2],nearN.x,nearN.y-32]);
-    }
-
-    for(const w of walkers)actors.push({y:w.y,draw:()=>drawPerson(ctx,w.look,w.x,w.y,w.speed<0?'left':'right',w.frame)});
-    for(const car of cars){
-      const bottom=car.lane?STREET.ROAD_BOT-2:STREET.LANE-1;
-      actors.push({y:bottom,draw:()=>{const img=nVehicle(car.kind,car.color,car.base<0);ctx.drawImage(img,Math.round(car.x*4)/4-img.width/2,bottom-img.height+2);}});
-    }
-    pushPlayers(ctx,actors);
-    actors.sort((a,b)=>a.y-b.y).forEach(a=>{a.draw();if(a.label)labels.push(a.label);});
-
-    if(night){ctx.fillStyle='rgba(20,28,48,.38)';ctx.fillRect(camX-2,0,viewW+4,STREET.H+2);ctx.drawImage(layer.lights,0,0);}
-    ctx.setTransform(1,0,0,1,0,0);
-
-    drawLabels(ctx,(x,y)=>[(x-camX)*S,(y+y0)*S]);
-    drawWordBubbles(ctx,(x,y)=>[(x-camX)*S,(y+y0)*S]);
-
-    if(map.left&&camX<30)edgeLabel(ctx,'← '+MAPS[map.left].name,(8-camX)*S,((onCourtyard()?pavementY:STREET.GROUND-34)+y0)*S,'left');
-    if(map.right&&camX+viewW>map.width-30)edgeLabel(ctx,MAPS[map.right].name+' →',(map.width-8-camX)*S,((onCourtyard()?pavementY:STREET.GROUND-34)+y0)*S,'right');
-  }else{
-    ctx.fillStyle='#2b1a0e';ctx.fillRect(0,0,streetCanvas.width,streetCanvas.height);
-    ctx.setTransform(S,0,0,S,Math.round(x0),Math.round(y0));
-    ctx.drawImage(buildRoom(scene.id),0,0);
-    const room=ROOMS[scene.id];
-    const bob=Math.floor(performance.now()/300)%2;
-    for(const s of roomSpots()){R(ctx,s.x-3,s.y-30+bob,7,2,'#f5c84c');R(ctx,s.x-2,s.y-28+bob,5,2,'#f5c84c');R(ctx,s.x-1,s.y-26+bob,3,2,'#f5c84c');}
-    const actors=[];
-    if(room.npc&&residentLooks[room.npc])actors.push({y:room.npcAt[1]+30,draw:()=>drawPerson(ctx,residentLooks[room.npc],room.npcAt[0],room.npcAt[1]+30,'down',0),label:[fixedTownResidents[room.npc]?.name,room.npcAt[0],room.npcAt[1],'npc']});
-    pushPlayers(ctx,actors);
-    actors.sort((a,b)=>a.y-b.y).forEach(a=>{a.draw();if(a.label)labels.push(a.label);});
-    if(night){ctx.fillStyle='rgba(24,20,42,.24)';ctx.fillRect(0,0,ROOM.W,ROOM.H+6);}
-    ctx.setTransform(1,0,0,1,0,0);
-    drawLabels(ctx,(x,y)=>[x0+x*S,y0+y*S]);
-  }
-}
-
 function pushPlayers(ctx,actors){
   actors.push({y:kitten.y,draw:()=>ctx.drawImage(catImage(kitten.direction,kitten.frame),Math.round(kitten.x)-10,Math.round(kitten.y)-13)});
   actors.push({y:player.y,draw:()=>drawPerson(ctx,playerLook(),player.x,player.y,player.direction,player.frame),label:[playerName(),player.x,player.y-23,'hero']});
@@ -625,7 +573,7 @@ function drawView(){
 }
 function addLocationScene(place){
   const mapId=placeMap[place];if(!mapId)return;
-  const layer=buildMap(mapId),door=layer.doors.find(d=>d.id===place);if(!door)return;
+  const layer=buildMap(mapId),door=entrance(mapId,place);if(!door)return;
   const w=Math.min(240,Math.max(150,door.right-door.left+30)),top=Math.max(0,door.top-12),h=(door.y===undefined?STREET.WALK_BOT:door.y+8)-top;
   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;canvas.className='location-scene';
   canvas.style.aspectRatio=w+' / '+h;canvas.setAttribute('aria-hidden','true');

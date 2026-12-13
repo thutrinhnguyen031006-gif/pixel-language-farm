@@ -31,7 +31,7 @@ const courtSolids = [
 ];
 
 function courtWalkable(x, y) {
-  return x >= 16 && x <= courtyardWidth - 16 && y >= 85 && y <= 315 &&
+  return x >= 0 && x <= courtyardWidth && y >= 85 && y <= 315 &&
     !courtSolids.some(([l, t, r, b]) => x > l - 4 && x < r + 4 && y > t - 2 && y < b + 2);
 }
 
@@ -320,7 +320,7 @@ function buildCourtyard() {
   // 5. Khu Nông Trại bên trái (Nhà gỗ, Giếng nước, Chuồng gà, Luống rau Cà rốt/Cà chua/Bắp cải)
   drawWoodFence(c, 18, 125, 65);
   drawWoodFence(c, 210, 95, 95);
-  drawFarmhouse(c, lights);
+  drawFarmhouse(c, lc);
 
   // Giếng nước đá bên trái
   pxBox(c, 28, 180, 22, 14, '#a69f95', '#e6e1d8', '#6e6760');
@@ -370,7 +370,7 @@ function buildCourtyard() {
   pxBox(c, 238, 282, 28, 10, '#c48141', '#f5c482'); text3(c, 'CITY>', 242, 285, '#fffcf5');
 
   // 6. Dãy phố Thị trấn bên phải & Đài phun nước & Sạp táo tươi
-  drawTownBuildings(c, lights);
+  drawTownBuildings(c, lc);
   drawCentralFountain(c, 468, 202);
 
   // Sạp bán Táo Tươi (FRESH APPLES!) ở quảng trường
@@ -400,32 +400,36 @@ function buildCourtyard() {
 }
 
 /* ---------- NHÂN VẬT CHIBI PHONG CÁCH HÌNH 1 (Viền đen 1px sắc nét, đầu bầu bĩnh, tỉ lệ 1:1) ---------- */
-function courtyardPerson(c, look, x, y, dir, frame) {
-  const bob = frame % 2;
-  const face = look.skin || '#f9d5b8';
-  const hair = look.hair || '#4a3121';
-  const coat = look.topColor || '#68b856';
-  const pants = look.bottomColor || '#4a75ab';
-  const side = dir === 'left' || dir === 'right';
-  const back = dir === 'up';
-
-  c.save();
-  c.translate(Math.round(x), Math.round(y));
-  if (dir === 'left') c.scale(-1, 1);
-
-  // Bóng tròn mềm dưới chân
-  R(c, -6, -1, 12, 2, '#24171138');
-
-  // Đôi chân ngắn đi lạch bạch có viền đen (giống 100% Hình 1)
-  const lStep = bob ? -1 : 0;
-  const rStep = bob ? 0 : -1;
-  // Chân trái
-  R(c, -5, -5 + lStep, 4, 5, INK);
-  R(c, -4, -4 + lStep, 2, 3, pants);
-  // Chân phải
-  R(c, 1, -5 + rStep, 4, 5, INK);
-  R(c, 2, -4 + rStep, 2, 3, pants);
-
-  // Thân áo bầu bĩnh có viền đen
-  R(c, -6, -12 - bob, 12, 8, INK);
-  R(c, -5, -11 - bob, 10,
+function courtyardPerson(c,look,x,y,dir,frame){
+  const bob=frame%2, face=look.skin, hair=look.hair, coat=look.topColor, pants=look.bottomColor;
+  const side=dir==='left'||dir==='right',back=dir==='up';
+  c.save();c.translate(Math.round(x),Math.round(y));
+  if(dir==='left')c.scale(-1,1);
+  R(c,-6,-1,12,2,N.shadow);
+  nBox(c,-4,-5+bob,4,5,pants);nBox(c,1,-4-bob,4,5,pants);
+  nBox(c,-6,-12-bob,12,8,coat);R(c,-4,-10-bob,8,1,tone(coat,.23));
+  R(c,side?5:-6,-8-bob,2,2,face);
+  const long=['long','twintail'].includes(look.hairStyle);
+  R(c,-5,-20-bob,10,long?13:10,N.ink);R(c,-7,-18-bob,14,long?9:7,N.ink);
+  R(c,-5,-19-bob,10,7,hair);R(c,-6,-17-bob,12,5,hair);
+  R(c,-3,-19-bob,5,2,tone(hair,.24));
+  if(long){R(c,-5,-13-bob,3,5,hair);R(c,3,-13-bob,2,5,hair);}
+  if(look.hairStyle==='bun')nBox(c,-2,-23-bob,5,4,hair);
+  if(!back){
+    R(c,side?0:-4,-15-bob,side?6:8,5,face);R(c,side?3:-3,-14-bob,1,2,N.ink);
+    if(!side)R(c,3,-14-bob,1,2,N.ink);
+    if(look.glasses)R(c,side?2:-4,-15-bob,side?4:8,1,N.ink);
+  }
+  if(look.hat&&look.hat!=='none'){
+    R(c,-5,-21-bob,10,2,tone(coat,.35));R(c,-7,-19-bob,14,2,coat);
+  }
+  c.restore();
+}
+function courtyardPortrait(canvas,look,direction='down'){
+  const [sprite,pixels]=newCanvas(18,25);
+  courtyardPerson(pixels,look,9,24,direction,0);
+  const c=canvas.getContext('2d');
+  const scale=Math.max(1,Math.floor(Math.min(canvas.width/18,canvas.height/25)));
+  c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;
+  c.drawImage(sprite,Math.floor((canvas.width-18*scale)/2),Math.floor((canvas.height-25*scale)/2),18*scale,25*scale);
+}
