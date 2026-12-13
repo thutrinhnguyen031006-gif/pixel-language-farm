@@ -1,32 +1,31 @@
-/* ĐỒ HỌA DÙNG ẢNH PNG THẬT (High-Detail Pixel Art Assets)
-   - Tự động nạp 'assets/map.png' làm nền bản đồ Isometric phân tầng
-   - Tự động nạp 'assets/characters.png', tự xóa nền trắng thành trong suốt và cắt lưới 4x7 nhân vật */
+/* ĐỒ HỌA PIXEL ART TẢI TRỰC TIẾP QUA CDN (Không cần lưu/upload ảnh thủ công)
+   - Sử dụng spritesheet RPG Town & Characters chuẩn pixel art từ GitHub/jsDelivr CDN
+   - Tự động cắt frame nhân vật 4 hướng, tự dựng bản đồ cỏ/đường lát đá/nhà cửa/cây cối */
 
 const courtyardWidth = 640;
 const courtyardHeight = 360;
-const pavementY = 260;
+const pavementY = 250;
 
 /* Các điểm tương tác trên bản đồ */
 const courtDoors = [
   { id: 'home', x: 145, y: 152, left: 85, right: 205, top: 45, bottom: 148 },
   { id: 'farm', x: 135, y: 235, left: 75, right: 195, top: 185, bottom: 255 },
-  { id: 'bakery', x: 345, y: 215, left: 310, right: 380, top: 140, bottom: 215 },
-  { id: 'cafe', x: 405, y: 190, left: 375, right: 440, top: 120, bottom: 190 },
-  { id: 'square', x: 365, y: 295, left: 330, right: 405, top: 260, bottom: 315 },
-  { id: 'books', x: 495, y: 210, left: 460, right: 530, top: 140, bottom: 210 },
-  { id: 'courtyard-stop', x: 560, y: 285, left: 510, right: 620, top: 250, bottom: 315 }
+  { id: 'bakery', x: 345, y: 180, left: 310, right: 385, top: 95, bottom: 175 },
+  { id: 'cafe', x: 420, y: 180, left: 390, right: 465, top: 95, bottom: 175 },
+  { id: 'square', x: 410, y: 255, left: 375, right: 445, top: 220, bottom: 275 },
+  { id: 'books', x: 525, y: 185, left: 485, right: 575, top: 100, bottom: 180 },
+  { id: 'courtyard-stop', x: 550, y: 290, left: 500, right: 610, top: 260, bottom: 320 }
 ];
 
-/* Vùng vật cản cơ bản để nhân vật đi vòng quanh nhà và đài phun nước */
 const courtSolids = [
-  [85, 55, 200, 142],      // Nhà gỗ nông trại
-  [310, 135, 440, 198],    // Tiệm Bakery & Cafe
-  [460, 145, 580, 225],    // Bookstore & Post Office
-  [405, 245, 460, 285]     // Đài phun nước trung tâm
+  [85, 45, 205, 138],
+  [310, 95, 465, 168],
+  [485, 100, 575, 172],
+  [445, 195, 492, 232]
 ];
 
 function courtWalkable(x, y) {
-  return x >= 18 && x <= courtyardWidth - 18 && y >= 75 && y <= 345 &&
+  return x >= 16 && x <= courtyardWidth - 16 && y >= 85 && y <= 325 &&
     !courtSolids.some(([l, t, r, b]) => x > l - 4 && x < r + 4 && y > t - 2 && y < b + 2);
 }
 
@@ -60,150 +59,214 @@ function courtRoute(from, goal) {
   return path;
 }
 
-/* ---------- BỘ NẠP ẢNH PNG THẬT & TỰ ĐỘNG XÓA NỀN TRẮNG ---------- */
-const SpriteAssets = {
-  mapImg: null,
-  mapReady: false,
-  charSheet: null, // Canvas đã xóa nền trắng
-  charReady: false,
-  cols: 7,
-  rows: 4
+/* ==================== NẠP BỘ TÀI NGUYÊN PIXEL ART TỪ CDN ==================== */
+const CDN_ASSETS = {
+  // Bộ spritesheet pixel art mã nguồn mở (CC0 / MIT) trên jsDelivr CDN
+  townTiles: {
+    url: 'https://cdn.jsdelivr.net/gh/silveira/openpixels@master/open_tileset.png',
+    img: null,
+    ready: false
+  },
+  characters: {
+    url: 'https://cdn.jsdelivr.net/gh/silveira/openpixels@master/characters.png',
+    img: null,
+    ready: false
+  }
 };
 
-// Nạp ảnh bản đồ nền (assets/map.png)
-(function loadMapAsset() {
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    SpriteAssets.mapImg = img;
-    SpriteAssets.mapReady = true;
-    // Cập nhật lại canvas nền khi ảnh tải xong
-    if (cachedCourtBase) {
-      const c = cachedCourtBase.getContext('2d');
-      c.imageSmoothingEnabled = false;
-      c.clearRect(0, 0, courtyardWidth, courtyardHeight);
-      c.drawImage(img, 0, 0, courtyardWidth, courtyardHeight);
-    }
-  };
-  img.src = 'assets/map.png';
-})();
+let cachedCourtyard = null;
 
-// Nạp ảnh sprite nhân vật (assets/characters.png) và tự động xóa nền trắng thành trong suốt
-(function loadCharSheetAsset() {
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    const off = document.createElement('canvas');
-    off.width = img.width;
-    off.height = img.height;
-    const octx = off.getContext('2d');
-    octx.drawImage(img, 0, 0);
-
-    // Xóa nền trắng / xám cực nhạt (R>238, G>238, B>238) thành alpha = 0
-    try {
-      const imgData = octx.getImageData(0, 0, off.width, off.height);
-      const d = imgData.data;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i] > 238 && d[i + 1] > 238 && d[i + 2] > 238) {
-          d[i + 3] = 0;
-        }
-      }
-      octx.putImageData(imgData, 0, 0);
-    } catch (e) {
-      console.warn('Chạy qua HTTP server để kích hoạt tự động xóa nền pixel:', e);
-    }
-
-    SpriteAssets.charSheet = off;
-    SpriteAssets.charReady = true;
-  };
-  img.src = 'assets/characters.png';
-})();
-
-// Ánh xạ từng nhân vật sang vị trí (cột, hàng) trên tấm sprite sheet 7 cột x 4 hàng
-const charSlotMap = {
-  player: [0, 0],     // Nông dân đội mũ rơm (Hàng 1, Cột 1)
-  farmer: [1, 0],     // Cô bé cầm bình tưới (Hàng 1, Cột 2)
-  baker: [2, 0],      // Thợ làm bánh (Hàng 1, Cột 3)
-  mail: [3, 0],       // Người đưa thư (Hàng 1, Cột 4)
-  librarian: [4, 0],  // Thủ thư đeo kính (Hàng 1, Cột 5)
-  barista: [5, 0],    // Chủ quán cà phê (Hàng 1, Cột 6)
-  grandma: [6, 0],    // Bà ngoại tóc bạc (Hàng 1, Cột 7)
-  rancher: [4, 1],    // Bác chủ trại mũ rộng vành (Hàng 2, Cột 5)
-  vendor: [6, 1],     // Cô bán hoa quả (Hàng 2, Cột 7)
-  neighbor: [1, 1]    // Cô bé nơ hồng (Hàng 2, Cột 2)
-};
-
-function getSlotFromLook(look) {
-  if (!look) return [0, 0];
-  if (look.spriteSlot) return look.spriteSlot;
-  // Tự chọn nhân vật phù hợp theo kiểu tóc / kính / mũ của người chơi
-  if (look.hairStyle === 'twintail') return [1, 1];
-  if (look.hairStyle === 'bun') return [6, 0];
-  if (look.glasses) return [4, 0];
-  if (look.hat && look.hat !== 'none') return [0, 0];
-  if (look.hairStyle === 'long') return [0, 3];
-  return [0, 1];
+function initCdnSprites() {
+  Object.values(CDN_ASSETS).forEach(asset => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      asset.img = img;
+      asset.ready = true;
+      // Tự động vẽ lại bản đồ ngay khi tileset từ CDN tải xong
+      if (cachedCourtyard) renderCourtyardLayers(cachedCourtyard.base, cachedCourtyard.lights);
+    };
+    img.src = asset.url;
+  });
 }
+initCdnSprites();
 
-let cachedCourtBase = null;
+/* ==================== VẼ BẢN ĐỒ TỪ TILESET CDN ==================== */
+function renderCourtyardLayers(baseCanvas, lightCanvas) {
+  const c = baseCanvas.getContext('2d');
+  const lc = lightCanvas.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  lc.imageSmoothingEnabled = false;
 
-function buildCourtyard() {
-  const [base, c] = newCanvas(courtyardWidth, courtyardHeight);
-  const [lights] = newCanvas(courtyardWidth, courtyardHeight);
-  cachedCourtBase = base;
+  const tilesReady = CDN_ASSETS.townTiles.ready && CDN_ASSETS.townTiles.img;
+  const sheet = CDN_ASSETS.townTiles.img;
 
-  if (SpriteAssets.mapReady && SpriteAssets.mapImg) {
-    c.drawImage(SpriteAssets.mapImg, 0, 0, courtyardWidth, courtyardHeight);
-  } else {
-    // Khung chờ trong lúc ảnh assets/map.png đang tải
-    R(c, 0, 0, courtyardWidth, courtyardHeight, '#88d459');
-    text3(c, 'DANG TAI ANH BAN DO (ASSETS/MAP.PNG)...', 210, 175, '#2b1a10');
+  // Hàm trích xuất ô tile 16x16 từ spritesheet CDN
+  const drawTile = (sx, sy, dx, dy, w = 16, h = 16) => {
+    if (tilesReady) {
+      c.drawImage(sheet, sx * 16, sy * 16, w, h, dx, dy, w, h);
+    }
+  };
+
+  // 1. Bầu trời & Đồi xa phía trên
+  R(c, 0, 0, courtyardWidth, 40, '#8ecae6');
+  for (let hx = -16; hx < courtyardWidth + 32; hx += 64) {
+    blob(c, hx, 42, 36, '#68b856');
+    blob(c, hx + 18, 40, 28, '#88d459');
   }
 
+  // 2. Lát nền cỏ pixel art toàn sân (dùng tile cỏ từ CDN hoặc màu chuẩn)
+  R(c, 0, 40, courtyardWidth, courtyardHeight - 40, '#7ec45a');
+  if (tilesReady) {
+    for (let y = 40; y < courtyardHeight; y += 16) {
+      for (let x = 0; x < courtyardWidth; x += 16) {
+        // Ô (0,0) và (1,0) là các biến thể cỏ sáng tự nhiên trong open_tileset
+        const variant = ((x / 16 + y / 16) % 3 === 0) ? 1 : 0;
+        drawTile(variant, 0, x, y);
+      }
+    }
+  }
+
+  // 3. Quảng trường lát đá cuội bên phải (x: 300 -> 640)
+  R(c, 300, 145, 340, 165, '#dcd4c8');
+  if (tilesReady) {
+    for (let y = 144; y < 304; y += 16) {
+      for (let x = 304; x < courtyardWidth; x += 16) {
+        drawTile(2, 1, x, y); // Tile đá lát quảng trường
+      }
+    }
+  } else {
+    for (let r = 145; r < 310; r += 8) {
+      R(c, 300, r, 340, 1, '#b5aca0');
+      for (let col = 300 + ((r / 8) % 2) * 8; col < 640; col += 16) R(c, col, r, 1, 8, '#b5aca0');
+    }
+  }
+
+  // 4. Con đường đất vàng nối Nông Trại với Quảng Trường
+  surface(c, [[60, 295], [120, 145], [168, 145], [112, 295]], '#e8c384');
+  surface(c, [[115, 232], [308, 215], [308, 248], [105, 265]], '#e8c384');
+
+  // 5. Đường nhựa góc phải dưới
+  R(c, 350, 304, 290, 56, '#5c5754');
+  for (let rx = 365; rx < 635; rx += 32) R(c, rx, 330, 16, 2, '#fffdf9');
+
+  // 6. Các cụm công trình, cây cối và vật thể từ Tileset CDN
+  if (tilesReady) {
+    // Dãy cây xanh & bụi hoa viền quanh
+    for (const [tx, ty] of [[44, 52], [220, 58], [285, 135], [275, 265], [600, 56]]) {
+      drawTile(0, 6, tx, ty, 32, 48); // Cây tán rộng 32x48px từ spritesheet
+    }
+    // Ngôi nhà gỗ nông trại bên trái
+    drawTile(4, 4, 96, 68, 64, 64);
+    // Dãy cửa hàng Bakery, Cafe, Library bên phải
+    drawTile(8, 4, 320, 88, 64, 64);
+    drawTile(8, 4, 396, 88, 64, 64);
+    drawTile(4, 4, 495, 92, 64, 64);
+    // Giếng nước & Hàng rào gỗ
+    drawTile(2, 6, 32, 172, 32, 32);
+    for (let fx = 80; fx < 256; fx += 16) drawTile(3, 3, fx, 264, 16, 16);
+  } else {
+    // Dự phòng nhẹ nếu CDN chưa phản hồi
+    R(c, 96, 72, 96, 64, '#d48d46'); R(c, 92, 56, 104, 18, '#e06348');
+    R(c, 320, 96, 140, 68, '#fff5de'); R(c, 316, 80, 148, 18, '#e06348');
+    R(c, 495, 100, 80, 68, '#c48141'); R(c, 491, 84, 88, 18, '#4f86c6');
+  }
+
+  // Luống rau củ (Cà rốt, Cà chua, Bắp cải) & Đài phun nước
+  R(c, 95, 185, 44, 18, '#8f5222');
+  for (let k = 0; k < 5; k++) { R(c, 100 + k * 8, 187, 3, 4, '#58a646'); R(c, 100 + k * 8, 191, 3, 6, '#f28530'); }
+  R(c, 148, 185, 44, 18, '#8f5222');
+  for (let k = 0; k < 4; k++) { R(c, 154 + k * 9, 187, 2, 12, '#45873e'); R(c, 152 + k * 9, 189, 3, 3, '#e8483c'); }
+
+  // Đài phun nước tròn trung tâm quảng trường
+  blob(c, 468, 212, 20, '#2b1a10');
+  blob(c, 468, 212, 18, '#e6dfd3');
+  blob(c, 468, 212, 14, '#63c5ea');
+  R(c, 466, 196, 4, 16, '#fffdf9');
+
+  // Biển hiệu trên các cửa hàng
+  R(c, 330, 124, 44, 10, '#8f5222'); text3(c, 'BAKERY', 339, 126, '#fffdf9');
+  R(c, 408, 124, 40, 10, '#3c6e47'); text3(c, 'CAFE', 420, 126, '#fffdf9');
+  R(c, 512, 128, 46, 10, '#fff5de'); text3(c, 'LIBRARY', 520, 130, '#2b1a10');
+
+  // Ánh sáng đèn đường ban đêm
+  for (const [lx, ly] of [[342, 228], [412, 275], [534, 232]]) {
+    R(c, lx, ly - 22, 2, 22, '#2b1a10');
+    R(c, lx - 2, ly - 27, 6, 6, '#ffe68f');
+    blob(lc, lx + 1, ly - 24, 12, '#ffe68f44');
+  }
+}
+
+function buildCourtyard() {
+  const [base, ] = newCanvas(courtyardWidth, courtyardHeight);
+  const [lights, ] = newCanvas(courtyardWidth, courtyardHeight);
+  cachedCourtyard = { base, lights };
+  renderCourtyardLayers(base, lights);
   return { base, lights, doors: courtDoors };
 }
 
-/* Vẽ nhân vật từ ảnh PNG thật (có hiệu ứng nhún bước đi và lật trái/phải) */
+/* ==================== VẼ NHÂN VẬT TỪ SPRITESHEET CDN ==================== */
+const DIR_ROW = { down: 0, left: 1, right: 2, up: 3 };
+
+function getCharIndex(look) {
+  if (!look) return 0;
+  if (typeof look.spriteIndex === 'number') return look.spriteIndex % 8;
+  if (look.hairStyle === 'twintail') return 1;
+  if (look.hairStyle === 'bun') return 2;
+  if (look.glasses) return 3;
+  if (look.hat && look.hat !== 'none') return 4;
+  return 0;
+}
+
 function courtyardPerson(c, look, x, y, dir, frame) {
+  const px = Math.round(x);
+  const py = Math.round(y);
   const bob = frame % 2;
-  const [col, row] = getSlotFromLook(look);
 
   c.save();
-  c.translate(Math.round(x), Math.round(y));
+  // Bóng đổ mềm dưới chân
+  R(c, px - 6, py - 2, 12, 3, 'rgba(38, 23, 16, 0.28)');
 
-  // Bóng đổ mềm dưới chân nhân vật
-  R(c, -7, -2, 14, 3, 'rgba(38, 23, 16, 0.28)');
+  if (CDN_ASSETS.characters.ready && CDN_ASSETS.characters.img) {
+    const sheet = CDN_ASSETS.characters.img;
+    // Spritesheet openpixels/characters.png có khung mỗi nhân vật 16x16 (3 frame đi bộ x 4 hướng)
+    const charIdx = getCharIndex(look);
+    const blockCol = charIdx % 4;
+    const blockRow = Math.floor(charIdx / 4);
 
-  if (dir === 'left') c.scale(-1, 1);
+    const animCol = frame === 0 ? 1 : (frame % 2 === 1 ? 0 : 2);
+    const dirRow = DIR_ROW[dir] ?? 0;
 
-  if (SpriteAssets.charReady && SpriteAssets.charSheet) {
-    const sheet = SpriteAssets.charSheet;
-    const cellW = sheet.width / SpriteAssets.cols;
-    const cellH = sheet.height / SpriteAssets.rows;
-    // Cắt gọn vùng nhân vật trong ô lưới để loại bỏ khoảng trống thừa trên/dưới
-    const sx = col * cellW + cellW * 0.12;
-    const sy = row * cellH + cellH * 0.14;
-    const sw = cellW * 0.76;
-    const sh = cellH * 0.76;
+    const sx = (blockCol * 3 + animCol) * 16;
+    const sy = (blockRow * 4 + dirRow) * 16;
 
-    const drawW = 24;
-    const drawH = 30;
-    c.drawImage(sheet, sx, sy, sw, sh, -drawW / 2, -drawH + 1 - bob, drawW, drawH);
+    // Phóng tỉ lệ 1.5x (24x24px) sắc nét không làm mờ pixel
+    c.drawImage(sheet, sx, sy, 16, 16, px - 12, py - 23, 24, 24);
   } else {
-    // Fallback nhỏ gọn nếu chưa đặt file assets/characters.png
-    R(c, -5, -18 - bob, 10, 18, '#4f86c6');
-    R(c, -4, -16 - bob, 8, 6, '#fbd8ba');
+    // Fallback chibi viền đen gọn gàng trong lúc CDN đang tải
+    const skin = look?.skin || '#fbd8ba';
+    const hair = look?.hair || '#4a3121';
+    const shirt = look?.shirt || '#4f86c6';
+    R(c, px - 5, py - 11 - bob, 10, 7, '#2b1a10');
+    R(c, px - 4, py - 10 - bob, 8, 5, shirt);
+    R(c, px - 6, py - 22 - bob, 12, 11, '#2b1a10');
+    R(c, px - 5, py - 18 - bob, 10, 6, skin);
+    R(c, px - 5, py - 21 - bob, 10, 4, hair);
+    if (dir !== 'up') {
+      R(c, px - 3, py - 16 - bob, 1, 2, '#2b1a10');
+      R(c, px + 2, py - 16 - bob, 1, 2, '#2b1a10');
+    }
   }
 
   c.restore();
 }
 
 function courtyardPortrait(canvas, look, direction = 'down') {
-  const [sprite, pixels] = newCanvas(28, 34);
-  courtyardPerson(pixels, look, 14, 32, direction, 0);
+  const [sprite, pixels] = newCanvas(26, 28);
+  courtyardPerson(pixels, look, 13, 26, direction, 0);
   const c = canvas.getContext('2d');
-  const scale = Math.max(1, Math.floor(Math.min(canvas.width / 28, canvas.height / 34)));
+  const scale = Math.max(1, Math.floor(Math.min(canvas.width / 26, canvas.height / 28)));
   c.clearRect(0, 0, canvas.width, canvas.height);
   c.imageSmoothingEnabled = false;
-  c.drawImage(sprite, Math.floor((canvas.width - 28 * scale) / 2), Math.floor((canvas.height - 34 * scale) / 2), 28 * scale, 34 * scale);
+  c.drawImage(sprite, Math.floor((canvas.width - 26 * scale) / 2), Math.floor((canvas.height - 28 * scale) / 2), 26 * scale, 28 * scale);
 }
