@@ -1,0 +1,3 @@
+1. Lưu tấm ảnh bản đồ thị trấn Isometric bạn đã chọn thành tên: map.png và đặt vào thư mục assets/ này.
+2. Lưu tấm ảnh dàn 28 nhân vật chibi AI vừa tạo thành tên: characters.png và đặt vào thư mục assets/ này.
+3. Mở index_png_demo.html (hoặc chạy qua Live Server / GitHub Pages) để xem kết quả!
