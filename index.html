@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta id="theme-color" name="theme-color" content="#2b2433">
-<title>Làng Mầm · Phố đi ngang</title>
+<meta id="theme-color" name="theme-color" content="#c88a4b">
+<title>Thung Lũng Đa Ngữ · Pixel City &amp; Farm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=landscape1">
-<script src="scenery.js?v=pho1" defer></script>
-<script src="pixel-kit.js?v=pho1" defer></script>
-<script src="characters.js?v=pho1" defer></script>
-<script src="art.js?v=pho1" defer></script>
-<script src="lessons.js?v=pho1" defer></script>
-<script src="path.js?v=pho1" defer></script>
-<script src="learn.js?v=pho1" defer></script>
-<script src="town.js?v=pho1" defer></script>
-<script src="town-art.js?v=pho1" defer></script>
-<script src="district.js?v=pho1" defer></script>
-<script src="game.js?v=pho1" defer></script>
-<script src="farm.js?v=pho1" defer></script>
-<script src="street-art.js?v=neighborhood1" defer></script>
-<script src="maps.js?v=courtyard1" defer></script>
-<script src="neighborhood-art.js?v=2" defer></script>
-<script src="courtyard.js?v=1" defer></script>
-<script src="street.js?v=courtyard1" defer></script>
-<script src="friends.js?v=pho1" defer></script>
+<link rel="stylesheet" href="style.css?v=concept1">
+<script src="scenery.js?v=concept1" defer></script>
+<script src="pixel-kit.js?v=concept1" defer></script>
+<script src="characters.js?v=concept1" defer></script>
+<script src="art.js?v=concept1" defer></script>
+<script src="lessons.js?v=concept1" defer></script>
+<script src="path.js?v=concept1" defer></script>
+<script src="learn.js?v=concept1" defer></script>
+<script src="town.js?v=concept1" defer></script>
+<script src="town-art.js?v=concept1" defer></script>
+<script src="district.js?v=concept1" defer></script>
+<script src="game.js?v=concept1" defer></script>
+<script src="farm.js?v=concept1" defer></script>
+<script src="street-art.js?v=concept1" defer></script>
+<script src="maps.js?v=concept1" defer></script>
+<script src="neighborhood-art.js?v=concept1" defer></script>
+<script src="courtyard.js?v=concept1" defer></script>
+<script src="street.js?v=concept1" defer></script>
+<script src="friends.js?v=concept1" defer></script>
 </head>
 <body>
-<main class="world-stage" aria-label="Thế giới Làng Mầm">
-<canvas id="street" class="street" aria-label="Con phố, đi sang trái hoặc phải"></canvas>
+<main class="world-stage" aria-label="Thế giới Thung Lũng Đa Ngữ">
+<canvas id="street" class="street" aria-label="Bản đồ thị trấn và nông trại"></canvas>
 <div id="scene-transition" class="scene-transition" aria-hidden="true"></div>
 <header class="hud-top" aria-label="Thông tin người chơi">
 <div class="who hud-panel">
@@ -45,12 +45,12 @@
 <div class="time-info"><time id="village-clock"></time><span id="village-period"></span></div>
 <label><span class="sr">Chế độ ngày đêm</span><select class="period-select" id="period-mode"><option value="auto">Tự động</option><option value="day">Ban ngày</option><option value="night">Ban đêm</option></select></label>
 </div>
-<canvas class="minimap" id="minimap" width="120" height="24" aria-hidden="true"></canvas>
+<canvas class="minimap" id="minimap" width="156" height="44" aria-hidden="true"></canvas>
 <label class="language"><span class="sr">Ngôn ngữ học</span><select id="language"><option value="en">Tiếng Anh</option><option value="ko">Tiếng Hàn</option></select></label>
 </div>
 </header>
 <div class="world-dock">
-<section class="chatbox" id="chatbox" aria-live="polite" aria-label="Khung trò chuyện" hidden>
+<section class="chatbox" id="chatbox" aria-live="polite" aria-label="Khung trò chuyện &amp; Từ vựng" hidden>
 <canvas id="chat-face" width="48" height="60" aria-hidden="true"></canvas>
 <div class="chat-body"><div class="chat-name" id="chat-name"></div><div class="chat-line" id="chat-line"></div><div class="chat-sub" id="chat-sub"></div></div>
 <div class="chat-actions" id="chat-actions"></div>
