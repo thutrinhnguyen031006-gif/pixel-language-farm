@@ -370,7 +370,14 @@ function render(){
     if(map.width<viewW){ctx.fillStyle=night?'#1c2638':'#73ad58';ctx.fillRect(camX,0,viewW,STREET.H);}
     ctx.drawImage(layer.base,0,0);
 
-    // Mũi tên chỉ dẫn và Thẻ từ vựng song ngữ nổi (Lexi-Tooltip) khi lại gần công trình
+    // Các thẻ từ vựng song ngữ luôn hiển thị tinh tế trên bản đồ như Hình 2
+    if (onCourtyard()) {
+      wordBubbles.push(['CARROT', 'CÀ RỐT', 115, 182]);
+      wordBubbles.push(['TOMATO', 'CÀ CHUA', 168, 198]);
+      wordBubbles.push(['WATERING CAN', 'BÌNH TƯỚI', 202, 208]);
+      wordBubbles.push(['FRESH APPLES!', 'TÁO TƯƠI!', 398, 232]);
+      wordBubbles.push(['FOUNTAIN', 'ĐÀI PHUN NƯỚC', 515, 195]);
+    }
     const door=nearestDoor();
     if(door){
       const y=(door.y??STREET.GROUND)-26+Math.floor(performance.now()/250)%2;
