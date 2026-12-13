@@ -119,12 +119,12 @@ function measure(){
   const stageTop=stage.getBoundingClientRect().top;
   const top=streetHud.getBoundingClientRect().bottom-stageTop+6;
   const dockHeight=streetDock.getBoundingClientRect().height;
-  const chatSpace=parseFloat(getComputedStyle(chatbox).maxHeight);
+  const chatSpace=parseFloat(getComputedStyle(chatbox).maxHeight)||0;
   const dockBottom=dockHeight ? streetTools.getBoundingClientRect().top-stageTop-4 : h-8;
   const available=Math.max(1,dockBottom-chatSpace-6-top);
   if(scene.type==='map'){
     const frameHeight=onCourtyard()?courtyardHeight:STREET.ROAD_BOT;
-    const S=Math.min(available/frameHeight,w/200)*dpr;
+    const S=Math.min(available/frameHeight,w/240)*dpr;
     const viewW=streetCanvas.width/S,viewH=streetCanvas.height/S;
     view0={S,viewW,viewH,y0:(top+(available-frameHeight*S/dpr)/2)*dpr/S,x0:0};
   }else{
@@ -352,7 +352,7 @@ const labels=[];
 const wordBubbles=[];
 
 function render(){
-  const {S,y0,x0,viewW,viewH}=view0;
+  const {S,y0,x0,viewW}=view0;
   const ctx=sctx;ctx.imageSmoothingEnabled=false;
   ctx.setTransform(1,0,0,1,0,0);
   labels.length=0;
@@ -360,15 +360,74 @@ function render(){
 
   if(scene.type==='map'){
     const layer=buildMap(scene.id),map=MAPS[scene.id];
-    // Bầu trời xanh dịu & mặt cỏ ấm áp đồng bộ với concept
+    const mapH=onCourtyard()?courtyardHeight:STREET.H;
     ctx.fillStyle=night?'#1c2638':'#8ecae6';
     ctx.fillRect(0,0,streetCanvas.width,Math.ceil(y0*S)+2);
-    ctx.fillStyle=night?'#17202e':map.type==='coast'?'#e8d29c':'#73ad58';
-    ctx.fillRect(0,Math.floor((y0+STREET.H)*S)-1,streetCanvas.width,streetCanvas.height);
+    ctx.fillStyle=night?'#17202e':map.type==='coast'?'#e8d29c':'#7ec45a';
+    ctx.fillRect(0,Math.floor((y0+mapH)*S)-1,streetCanvas.width,streetCanvas.height);
 
     ctx.setTransform(S,0,0,S,Math.round(-camX*S),Math.round(y0*S));
-    if(map.width<viewW){ctx.fillStyle=night?'#1c2638':'#73ad58';ctx.fillRect(camX,0,viewW,STREET.H);}
+    if(map.width<viewW){ctx.fillStyle=night?'#1c2638':'#7ec45a';ctx.fillRect(camX,0,viewW,mapH);}
     ctx.drawImage(layer.base,0,0);
+
+    if(onCourtyard()){
+      wordBubbles.push(['CARROT','CÀ RỐT',115,182]);
+      wordBubbles.push(['TOMATO','CÀ CHUA',168,198]);
+      wordBubbles.push(['WATERING CAN','BÌNH TƯỚI',202,208]);
+      wordBubbles.push(['FRESH APPLES!','TÁO TƯƠI!',398,232]);
+      wordBubbles.push(['FOUNTAIN','ĐÀI PHUN NƯỚC',515,195]);
+    }
+
+    const door=nearestDoor();
+    if(door){
+      const y=(door.y??STREET.GROUND)-26+Math.floor(performance.now()/250)%2;
+      R(ctx,door.x-3,y,7,2,'#f5c84c');R(ctx,door.x-2,y+2,5,2,'#f5c84c');R(ctx,door.x-1,y+4,3,2,'#f5c84c');
+      const w=placeWord(door.id);
+      wordBubbles.push([foreign(w).toUpperCase(),w[2].toUpperCase(),door.x,y-4]);
+    }
+
+    const actors=[];
+    for(const n of npcs){
+      actors.push({y:n.y,draw:()=>drawPerson(ctx,residentLooks[n.id]??defaultLook,n.x,n.y,n.direction,n.frame),label:[fixedTownResidents[n.id]?.name,n.x,n.y-25,'npc']});
+    }
+    const nearN=nearestNpc();
+    if(nearN){
+      const info=fixedTownResidents[nearN.id]??{line:'Hello!'},greet=npcGreetings[nearN.id]??[info.line,info.line,info.line];
+      wordBubbles.push([foreign(greet),greet[2],nearN.x,nearN.y-34]);
+    }
+
+    for(const w of walkers)actors.push({y:w.y,draw:()=>drawPerson(ctx,w.look,w.x,w.y,w.speed<0?'left':'right',w.frame)});
+    for(const car of cars){
+      const bottom=car.lane?STREET.ROAD_BOT-2:STREET.LANE-1;
+      actors.push({y:bottom,draw:()=>{const img=nVehicle(car.kind,car.color,car.base<0);ctx.drawImage(img,Math.round(car.x*4)/4-img.width/2,bottom-img.height+2);}});
+    }
+    pushPlayers(ctx,actors);
+    actors.sort((a,b)=>a.y-b.y).forEach(a=>{a.draw();if(a.label)labels.push(a.label);});
+
+    if(night){ctx.fillStyle='rgba(20,28,48,.22)';ctx.fillRect(camX-2,0,viewW+4,mapH+2);ctx.drawImage(layer.lights,0,0);}
+    ctx.setTransform(1,0,0,1,0,0);
+
+    drawLabels(ctx,(x,y)=>[(x-camX)*S,(y+y0)*S]);
+    drawWordBubbles(ctx,(x,y)=>[(x-camX)*S,(y+y0)*S]);
+
+    if(map.left&&camX<30)edgeLabel(ctx,'← '+MAPS[map.left].name,(8-camX)*S,((onCourtyard()?pavementY:STREET.GROUND-34)+y0)*S,'left');
+    if(map.right&&camX+viewW>map.width-30)edgeLabel(ctx,MAPS[map.right].name+' →',(map.width-8-camX)*S,((onCourtyard()?pavementY:STREET.GROUND-34)+y0)*S,'right');
+  }else{
+    ctx.fillStyle='#2b1a0e';ctx.fillRect(0,0,streetCanvas.width,streetCanvas.height);
+    ctx.setTransform(S,0,0,S,Math.round(x0),Math.round(y0));
+    ctx.drawImage(buildRoom(scene.id),0,0);
+    const room=ROOMS[scene.id];
+    const bob=Math.floor(performance.now()/300)%2;
+    for(const s of roomSpots()){R(ctx,s.x-3,s.y-30+bob,7,2,'#f5c84c');R(ctx,s.x-2,s.y-28+bob,5,2,'#f5c84c');R(ctx,s.x-1,s.y-26+bob,3,2,'#f5c84c');}
+    const actors=[];
+    if(room.npc&&residentLooks[room.npc])actors.push({y:room.npcAt[1]+30,draw:()=>drawPerson(ctx,residentLooks[room.npc],room.npcAt[0],room.npcAt[1]+30,'down',0),label:[fixedTownResidents[room.npc]?.name,room.npcAt[0],room.npcAt[1],'npc']});
+    pushPlayers(ctx,actors);
+    actors.sort((a,b)=>a.y-b.y).forEach(a=>{a.draw();if(a.label)labels.push(a.label);});
+    if(night){ctx.fillStyle='rgba(24,20,42,.2)';ctx.fillRect(0,0,ROOM.W,ROOM.H+6);}
+    ctx.setTransform(1,0,0,1,0,0);
+    drawLabels(ctx,(x,y)=>[x0+x*S,y0+y*S]);
+  }
+}
 
     // Các thẻ từ vựng song ngữ luôn hiển thị tinh tế trên bản đồ như Hình 2
     if (onCourtyard()) {
